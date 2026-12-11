@@ -1,0 +1,3339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seoul Nightfall — Korean Comprehensible Input</title>
+  <meta name="description" content="Belajar Bahasa Korea dari nol dengan metode Comprehensible Input, visual novel interaktif, audio native, dan simulasi roleplay.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-void: #0a0d13;
+      --bg-surface: #121722;
+      --bg-elevated: #181f2d;
+      --bg-interactive: #20293b;
+      --bg-overlay: rgba(10, 13, 19, 0.84);
+      --border-subtle: rgba(240, 236, 226, 0.09);
+      --border-medium: rgba(240, 236, 226, 0.16);
+      --text-primary: #f1ede4;
+      --text-secondary: #a2adbf;
+      --text-muted: #768399;
+      --amber: #e6a756;
+      --amber-soft: rgba(230, 167, 86, 0.14);
+      --amber-border: rgba(230, 167, 86, 0.38);
+      --jade: #4ec2a0;
+      --jade-soft: rgba(78, 194, 160, 0.14);
+      --jade-border: rgba(78, 194, 160, 0.4);
+      --coral: #e07676;
+      --coral-soft: rgba(224, 118, 118, 0.14);
+      --coral-border: rgba(224, 118, 118, 0.42);
+      --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-ko: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 18px 42px -18px rgba(0, 0, 0, 0.72);
+      --shadow-glow-amber: 0 0 28px -8px rgba(230, 167, 86, 0.35);
+      --shadow-glow-jade: 0 0 28px -8px rgba(78, 194, 160, 0.32);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { font-size: 16px; background-color: var(--bg-void); }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font-ui);
+      color: var(--text-primary);
+      background:
+        radial-gradient(900px 520px at 12% -6%, rgba(230, 167, 86, 0.08), transparent 65%),
+        radial-gradient(840px 480px at 90% 10%, rgba(78, 194, 160, 0.07), transparent 65%),
+        var(--bg-void);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    [lang="ko"] { font-family: var(--font-ko); word-break: keep-all; }
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important; clip-path: inset(50%) !important;
+      overflow: hidden !important; width: 1px !important; height: 1px !important;
+      margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important;
+    }
+    .skip-link:focus {
+      position: fixed; top: 12px; left: 12px; z-index: 999; padding: 10px 16px;
+      background: var(--amber); color: #14110b; font-weight: 700; border-radius: var(--radius-sm); text-decoration: none;
+    }
+    :where(a:any-link, button, input, select, textarea):focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    /* TOP BAR */
+    .top-bar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(11, 14, 20, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .top-bar__inner {
+      max-width: 1220px; margin: 0 auto; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px;
+    }
+    .brand__btn {
+      display: inline-flex; align-items: center; gap: 11px;
+      background: transparent; border: 0; padding: 4px; text-align: left; border-radius: var(--radius-sm);
+    }
+    .brand__emblem {
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px;
+      background: linear-gradient(145deg, rgba(230, 167, 86, 0.24), rgba(78, 194, 160, 0.14));
+      border: 1px solid var(--amber-border); font-family: var(--font-ko); font-weight: 700; font-size: 1.05rem; color: var(--amber);
+    }
+    .brand__text { display: flex; flex-direction: column; }
+    .brand__name { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; color: var(--text-primary); }
+    .brand__sub { font-size: 0.72rem; color: var(--text-muted); }
+    .main-nav {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-surface); padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);
+    }
+    .nav-pill {
+      display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 6px 14px;
+      border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary);
+      font-size: 0.875rem; font-weight: 500; transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .nav-pill:hover { color: var(--text-primary); }
+    .nav-pill.is-active { background: var(--bg-interactive); color: var(--text-primary); }
+    .nav-pill__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+    .top-bar__controls { display: flex; align-items: center; gap: 10px; }
+    .immersion-meter {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: var(--radius-pill); background: var(--amber-soft); border: 1px solid var(--amber-border); font-size: 0.85rem;
+    }
+    .immersion-meter__icon { color: var(--amber); font-size: 0.9rem; }
+    .immersion-meter__label { color: var(--text-secondary); }
+    .immersion-meter__value { color: var(--amber); font-weight: 700; }
+    .speed-toggle {
+      display: inline-flex; background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill); padding: 2px;
+    }
+    .speed-btn {
+      min-height: 30px; padding: 4px 10px; border: 0; border-radius: var(--radius-pill);
+      background: transparent; color: var(--text-secondary); font-size: 0.78rem; font-weight: 600;
+    }
+    .speed-btn.is-active { background: var(--bg-interactive); color: var(--jade); }
+
+    /* BUTTONS & BADGES */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 9px 18px; border-radius: var(--radius-md); border: 1px solid transparent;
+      font-size: 0.9rem; font-weight: 600; transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:not(:disabled):active { transform: translateY(1px); }
+    .btn--sm { min-height: 34px; padding: 6px 12px; font-size: 0.82rem; }
+    .btn--full { width: 100%; }
+    .btn--primary { background: var(--amber); color: #161108; box-shadow: var(--shadow-glow-amber); }
+    .btn--primary:hover:not(:disabled) { background: #efb667; }
+    .btn--jade { background: var(--jade); color: #091713; box-shadow: var(--shadow-glow-jade); }
+    .btn--jade:hover:not(:disabled) { background: #61d0af; }
+    .btn--ghost { background: var(--bg-elevated); border-color: var(--border-medium); color: var(--text-primary); }
+    .btn--ghost:hover:not(:disabled) { background: var(--bg-interactive); }
+    .btn--danger { background: var(--coral); color: #190909; }
+    .btn--danger-outline { background: transparent; border-color: var(--coral-border); color: var(--coral); }
+    .btn--danger-outline:hover { background: var(--coral-soft); }
+    .icon-btn {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 11px;
+      border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      color: var(--text-secondary); font-size: 0.84rem;
+    }
+    .icon-btn:hover { color: var(--text-primary); border-color: var(--border-medium); }
+    .btn-link {
+      background: transparent; border: 0; padding: 2px 4px; color: var(--amber);
+      font-size: 0.82rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: var(--radius-pill); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .badge--amber { background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--amber); }
+    .badge--jade { background: var(--jade-soft); border: 1px solid var(--jade-border); color: var(--jade); }
+    .badge--coral { background: var(--coral-soft); border: 1px solid var(--coral-border); color: var(--coral); }
+    .badge--slate { background: rgba(162, 173, 191, 0.12); border: 1px solid var(--border-medium); color: var(--text-secondary); }
+
+    /* MAIN & HERO */
+    .app-main { flex: 1; width: 100%; max-width: 1220px; margin: 0 auto; padding: 24px 20px 44px; }
+    .hero-panel {
+      display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; padding: 28px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(24, 31, 45, 0.94), rgba(16, 21, 31, 0.98));
+      border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card); margin-bottom: 28px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--jade); margin-bottom: 10px;
+    }
+    .eyebrow__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--jade); }
+    .hero-title { margin: 0 0 10px; font-size: clamp(1.55rem, 2.5vw, 2.15rem); line-height: 1.2; letter-spacing: -0.02em; }
+    .text-amber { color: var(--amber); }
+    .text-jade { color: var(--jade); }
+    .hero-desc { margin: 0 0 20px; color: var(--text-secondary); max-width: 56ch; font-size: 0.96rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .tts-status-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+      border-radius: var(--radius-pill); background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      font-size: 0.8rem; color: var(--text-secondary);
+    }
+    .tts-status-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--jade); }
+    .tts-status-pill.is-warn .tts-status-pill__dot { background: var(--amber); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-self: stretch; }
+    .stat-card {
+      display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+      border-radius: var(--radius-md); background: rgba(11, 14, 20, 0.55); border: 1px solid var(--border-subtle);
+    }
+    .stat-card__label { font-size: 0.78rem; color: var(--text-muted); }
+    .stat-card__val { font-size: 1.55rem; font-weight: 700; margin: 6px 0; letter-spacing: -0.02em; }
+    .stat-card__meta { font-size: 0.76rem; color: var(--text-secondary); }
+    .progress-track { height: 6px; border-radius: var(--radius-pill); background: var(--bg-interactive); overflow: hidden; }
+    .progress-track__fill {
+      height: 100%; background: linear-gradient(90deg, var(--amber), var(--jade));
+      border-radius: var(--radius-pill); transition: width 0.3s ease;
+    }
+    .inline-toast {
+      margin-bottom: 18px; padding: 12px 16px; border-radius: var(--radius-md);
+      background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--text-primary); font-size: 0.9rem;
+    }
+    .inline-toast--jade { background: var(--jade-soft); border-color: var(--jade-border); }
+
+    /* CURRICULUM MAP */
+    .section-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .section-title { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+    .section-subtitle { margin: 4px 0 0; font-size: 0.88rem; color: var(--text-secondary); }
+    .legend { display: flex; align-items: center; gap: 14px; font-size: 0.8rem; color: var(--text-secondary); }
+    .legend__item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend__dot { width: 9px; height: 9px; border-radius: 50%; }
+    .legend__dot--open { background: var(--amber); }
+    .legend__dot--done { background: var(--jade); }
+    .legend__dot--locked { background: var(--text-muted); opacity: 0.5; }
+    .weeks-grid { display: grid; gap: 18px; }
+    .week-card { padding: 20px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .week-card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .week-card__title { margin: 0; font-size: 1.02rem; color: var(--text-primary); }
+    .week-card__theme { font-size: 0.82rem; color: var(--text-muted); }
+    .days-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .day-tile {
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 112px;
+      padding: 13px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated); text-align: left;
+      transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .day-tile--open { border-color: var(--amber-border); background: linear-gradient(160deg, rgba(230, 167, 86, 0.12), var(--bg-elevated) 75%); }
+    .day-tile--open:hover { transform: translateY(-2px); border-color: var(--amber); }
+    .day-tile--done { border-color: var(--jade-border); background: linear-gradient(160deg, rgba(78, 194, 160, 0.12), var(--bg-elevated) 75%); }
+    .day-tile--done:hover { transform: translateY(-2px); border-color: var(--jade); }
+    .day-tile--locked { opacity: 0.56; background: rgba(18, 23, 34, 0.72); }
+    .day-tile__top { display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+    .day-tile--open .day-tile__top { color: var(--amber); }
+    .day-tile--done .day-tile__top { color: var(--jade); }
+    .day-tile__title { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+    .day-tile__sub { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.35; }
+
+    /* EPISODE & STEPPER */
+    .episode-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .episode-heading-wrap { display: flex; align-items: center; gap: 10px; }
+    .episode-title { margin: 0; font-size: 1.25rem; }
+    .sos-btn {
+      display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 13px;
+      border-radius: var(--radius-pill); border: 1px solid var(--border-medium); background: var(--bg-elevated);
+      color: var(--text-secondary); font-size: 0.82rem; font-weight: 600;
+    }
+    .sos-btn[aria-pressed="true"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .sos-btn__icon {
+      width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%;
+      background: rgba(240, 236, 226, 0.1); font-size: 0.75rem;
+    }
+    .sos-btn__cost { font-size: 0.72rem; color: var(--text-muted); }
+    .sos-btn[aria-pressed="true"] .sos-btn__cost { color: var(--amber); }
+    .stage-stepper {
+      list-style: none; margin: 0 0 20px; padding: 8px; display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 8px; border-radius: var(--radius-md); background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    }
+    .stage-step { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-sm); color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+    .stage-step__num { padding: 2px 8px; border-radius: var(--radius-pill); background: var(--bg-elevated); font-size: 0.74rem; }
+    .stage-step.is-active { background: var(--bg-interactive); color: var(--amber); }
+    .stage-step.is-active .stage-step__num { background: var(--amber-soft); color: var(--amber); }
+    .stage-step.is-done { color: var(--jade); }
+    .stage-step.is-done .stage-step__num { background: var(--jade-soft); color: var(--jade); }
+
+    /* STAGE 1 & 2: VISUAL NOVEL */
+    .vn-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+    .vn-stage-card, .vn-dialogue-card {
+      border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card); overflow: hidden;
+    }
+    .vn-stage-card__bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle); background: rgba(11, 14, 20, 0.45); font-size: 0.8rem;
+    }
+    .vn-stage-label { font-weight: 700; color: var(--amber); }
+    .vn-stage-hint { color: var(--text-muted); }
+    .svg-stage-wrapper { position: relative; width: 100%; aspect-ratio: 800 / 430; background: #0d111a; overflow: hidden; }
+    .scene-svg-mount, .scene-svg-mount svg { width: 100%; height: 100%; display: block; }
+    .scene-props-overlay { position: absolute; inset: 0; pointer-events: none; }
+    .prop-hotspot {
+      position: absolute; pointer-events: auto; transform: translate(-50%, -50%);
+      min-width: 48px; min-height: 48px; padding: 4px; border-radius: var(--radius-md);
+      border: 1px dashed rgba(230, 167, 86, 0.35); background: rgba(15, 20, 30, 0.14);
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+    }
+    .prop-hotspot:hover, .prop-hotspot:focus-visible {
+      border-style: solid; border-color: var(--amber); background: rgba(230, 167, 86, 0.16);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+    .prop-hotspot.is-active { border-style: solid; border-color: var(--jade); background: rgba(78, 194, 160, 0.18); }
+    .prop-hotspot__tag {
+      position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap;
+      padding: 3px 9px; border-radius: var(--radius-pill); background: rgba(11, 14, 20, 0.92);
+      border: 1px solid var(--amber-border); color: var(--text-primary); font-family: var(--font-ko);
+      font-size: 0.78rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+    }
+    .prop-hotspot:hover .prop-hotspot__tag, .prop-hotspot:focus-visible .prop-hotspot__tag, .prop-hotspot.is-active .prop-hotspot__tag { opacity: 1; }
+    .prop-inspected-toast {
+      position: absolute; left: 14px; bottom: 14px; z-index: 5; padding: 9px 14px;
+      border-radius: var(--radius-md); background: rgba(11, 14, 20, 0.94); border: 1px solid var(--jade-border);
+      box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 2px;
+    }
+    .prop-inspected-toast__ko { font-family: var(--font-ko); font-size: 1.05rem; font-weight: 700; color: var(--jade); }
+    .prop-inspected-toast__sos { font-size: 0.8rem; color: var(--amber); }
+    .props-dock {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle); background: rgba(11, 14, 20, 0.5);
+    }
+    .props-dock__label { font-size: 0.78rem; color: var(--text-muted); margin-right: 4px; }
+    .props-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prop-chip {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 4px 10px;
+      border-radius: var(--radius-pill); border: 1px solid var(--border-medium); background: var(--bg-elevated);
+      color: var(--text-primary); font-family: var(--font-ko); font-size: 0.82rem;
+    }
+    .prop-chip:hover { border-color: var(--amber); }
+    .prop-chip.is-seen { border-color: var(--jade-border); background: var(--jade-soft); }
+
+    /* VN DIALOGUE */
+    .vn-dialogue-card { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .npc-header { display: flex; align-items: center; gap: 12px; }
+    .npc-avatar-badge {
+      padding: 6px 11px; border-radius: var(--radius-md); background: var(--amber-soft);
+      border: 1px solid var(--amber-border); font-family: var(--font-ko); font-size: 0.85rem; font-weight: 700; color: var(--amber);
+    }
+    .npc-meta { flex: 1; display: flex; flex-direction: column; }
+    .npc-name { font-weight: 700; font-size: 0.95rem; }
+    .npc-mood { font-size: 0.78rem; color: var(--text-muted); }
+    .audio-btn {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px;
+      border-radius: var(--radius-pill); background: var(--bg-interactive); border: 1px solid var(--border-medium);
+      color: var(--amber); font-size: 0.82rem; font-weight: 600;
+    }
+    .audio-btn:hover { border-color: var(--amber); }
+    .dialogue-bubble { padding: 16px 18px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-medium); }
+    .hangul-lg { margin: 0; font-size: 1.42rem; font-weight: 700; line-height: 1.45; color: var(--text-primary); }
+    .hangul-md { margin: 0; font-size: 1.08rem; font-weight: 600; line-height: 1.45; }
+    .sos-text { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--amber-border); font-size: 0.86rem; color: var(--amber); }
+    .visual-cue { margin: 10px 0 0; font-size: 0.82rem; color: var(--text-secondary); font-style: italic; }
+    .feedback-box { padding: 13px 15px; border-radius: var(--radius-md); border: 1px solid var(--border-medium); }
+    .feedback-box--ok { background: var(--jade-soft); border-color: var(--jade-border); }
+    .feedback-box--retry { background: var(--coral-soft); border-color: var(--coral-border); }
+    .feedback-box__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .choices-section__title { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px; }
+    .choices-list { display: flex; flex-direction: column; gap: 10px; }
+    .choice-btn {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+      padding: 13px 15px; border-radius: var(--radius-md); border: 1px solid var(--border-medium);
+      background: var(--bg-elevated); text-align: left; transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--amber); background: var(--bg-interactive); }
+    .choice-btn.is-correct { border-color: var(--jade); background: var(--jade-soft); }
+    .choice-btn.is-wrong { border-color: var(--coral); background: var(--coral-soft); }
+    .choice-btn__top { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; }
+    .choice-btn__ko { font-family: var(--font-ko); font-size: 1.08rem; font-weight: 600; }
+    .choice-btn__sos { font-size: 0.82rem; color: var(--amber); }
+
+    /* STAGE 3: PATTERN LOCK-IN */
+    .drill-shell { max-width: 760px; margin: 0 auto; }
+    .drill-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .drill-title { margin: 8px 0 4px; font-size: 1.35rem; }
+    .drill-desc { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .drill-progress { font-size: 0.85rem; font-weight: 700; color: var(--amber); }
+    .drill-card {
+      padding: 24px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 20px;
+    }
+    .drill-prompt-visual {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px;
+      border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+    }
+    .drill-icon-box {
+      width: 68px; height: 68px; border-radius: var(--radius-md); background: rgba(11, 14, 20, 0.7);
+      border: 1px solid var(--border-medium); display: grid; place-items: center; flex-shrink: 0;
+    }
+    .drill-icon-box svg { width: 52px; height: 44px; display: block; }
+    .drill-prompt-meta { flex: 1; }
+    .drill-prompt-caption { font-size: 0.78rem; color: var(--text-muted); }
+    .drill-target-label { font-size: 1.35rem; font-weight: 700; color: var(--text-primary); }
+    .drill-answer-zone {
+      display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px;
+      border-radius: var(--radius-md); border: 1px dashed var(--border-medium); background: rgba(11, 14, 20, 0.55);
+    }
+    .drill-slots { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .drill-placeholder { color: var(--text-muted); font-size: 0.88rem; }
+    .drill-pool { display: flex; flex-wrap: wrap; gap: 10px; }
+    .word-block {
+      min-height: 44px; padding: 9px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-medium);
+      background: var(--bg-interactive); color: var(--text-primary); font-family: var(--font-ko);
+      font-size: 1.05rem; font-weight: 600; transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .word-block:hover:not(:disabled) { border-color: var(--amber); transform: translateY(-1px); }
+    .word-block--placed { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .word-block:disabled { opacity: 0.35; cursor: default; }
+    .drill-feedback { padding: 12px 14px; border-radius: var(--radius-md); font-size: 0.9rem; }
+    .drill-feedback--ok { background: var(--jade-soft); border: 1px solid var(--jade-border); color: var(--jade); }
+    .drill-feedback--err { background: var(--coral-soft); border: 1px solid var(--coral-border); color: var(--coral); }
+    .drill-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* STAGE 4: BOSS FIGHT */
+    .boss-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+    .boss-briefing, .boss-chat-panel {
+      border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle); box-shadow: var(--shadow-card);
+    }
+    .boss-briefing { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .boss-briefing__head { display: flex; flex-wrap: wrap; gap: 6px; }
+    .boss-title { margin: 0; font-size: 1.15rem; }
+    .boss-objective {
+      margin: 0; padding: 12px 14px; border-radius: var(--radius-md);
+      background: var(--amber-soft); border: 1px solid var(--amber-border); font-size: 0.9rem; color: var(--text-primary);
+    }
+    .mission-checklist { display: flex; flex-direction: column; gap: 8px; }
+    .mission-check {
+      display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: var(--radius-sm);
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: 0.86rem; color: var(--text-secondary);
+    }
+    .mission-check.is-complete { border-color: var(--jade-border); background: var(--jade-soft); color: var(--jade); }
+    .whitelist-box__title { margin: 0 0 4px; font-size: 0.85rem; }
+    .whitelist-box__note { margin: 0 0 10px; font-size: 0.78rem; color: var(--text-muted); }
+    .whitelist-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .whitelist-chip {
+      padding: 4px 9px; border-radius: var(--radius-pill); border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated); font-family: var(--font-ko); font-size: 0.78rem; color: var(--text-secondary);
+    }
+    .whitelist-chip:hover { border-color: var(--amber); color: var(--text-primary); }
+    .boss-briefing__footer { display: flex; flex-direction: column; gap: 8px; }
+    .boss-chat-panel { display: flex; flex-direction: column; min-height: 540px; overflow: hidden; }
+    .boss-chat-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle); background: rgba(11, 14, 20, 0.48);
+    }
+    .boss-chat-npc { display: flex; align-items: center; gap: 10px; }
+    .boss-chat-npc > div { display: flex; flex-direction: column; }
+    .engine-tag { font-size: 0.75rem; color: var(--jade); padding: 4px 10px; border-radius: var(--radius-pill); background: var(--jade-soft); border: 1px solid var(--jade-border); }
+    .chat-messages { flex: 1; padding: 18px; display: flex; flex-direction: column; gap: 12px; max-height: 390px; overflow-y: auto; }
+    .chat-msg { max-width: 82%; padding: 11px 14px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 5px; }
+    .chat-msg--npc { align-self: flex-start; background: var(--bg-elevated); border: 1px solid var(--border-medium); }
+    .chat-msg--user { align-self: flex-end; background: var(--amber-soft); border: 1px solid var(--amber-border); }
+    .chat-msg__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .chat-msg__ko { font-family: var(--font-ko); font-size: 1.05rem; font-weight: 500; }
+    .chat-msg__speak { background: transparent; border: 0; color: var(--amber); font-size: 0.78rem; padding: 2px 6px; }
+    .chat-msg__sos { font-size: 0.8rem; color: var(--amber); border-top: 1px dashed var(--amber-border); padding-top: 5px; }
+    .victory-banner {
+      margin: 0 18px 14px; padding: 16px; border-radius: var(--radius-md); background: var(--jade-soft);
+      border: 1px solid var(--jade-border); display: flex; flex-direction: column; gap: 12px;
+    }
+    .victory-banner h3 { margin: 6px 0 4px; font-size: 1rem; }
+    .victory-banner p { margin: 0; font-size: 0.85rem; color: var(--text-secondary); }
+    .quick-compose {
+      padding: 10px 18px; border-top: 1px solid var(--border-subtle); background: rgba(11, 14, 20, 0.35);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .quick-compose__label { font-size: 0.75rem; color: var(--text-muted); }
+    .quick-compose__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quick-chip {
+      padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--border-medium);
+      background: var(--bg-elevated); font-family: var(--font-ko); font-size: 0.8rem;
+    }
+    .quick-chip:hover { border-color: var(--jade); color: var(--jade); }
+    .chat-form { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--border-subtle); background: var(--bg-elevated); }
+    .chat-form input {
+      flex: 1; min-height: 42px; padding: 9px 14px; border-radius: var(--radius-md);
+      border: 1px solid var(--border-medium); background: var(--bg-void); color: var(--text-primary);
+    }
+
+    /* VOCAB BANK & FOOTER */
+    .vocab-bank-content { display: grid; gap: 18px; }
+    .vocab-group { padding: 20px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .vocab-group__title { margin: 0 0 12px; font-size: 1.05rem; color: var(--amber); }
+    .chunks-grid, .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .vocab-card {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 14px;
+      border-radius: var(--radius-md); border: 1px solid var(--border-subtle); background: var(--bg-elevated); text-align: left;
+    }
+    .vocab-card:hover { border-color: var(--jade); }
+    .vocab-card__ko { font-family: var(--font-ko); font-size: 1.05rem; font-weight: 700; }
+    .vocab-card__meta { font-size: 0.78rem; color: var(--text-muted); }
+    .app-footer { padding: 18px 20px; text-align: center; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border-subtle); }
+
+    /* DIALOG MODAL */
+    dialog.modal-dialog {
+      margin: auto; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px);
+      border: 1px solid var(--border-medium); border-radius: var(--radius-lg); background: var(--bg-surface);
+      color: var(--text-primary); box-shadow: 0 28px 64px rgba(0, 0, 0, 0.8);
+    }
+    dialog.modal-dialog--lg { width: min(680px, calc(100vw - 24px)); }
+    dialog.modal-dialog--sm { width: min(420px, calc(100vw - 24px)); }
+    dialog.modal-dialog:modal { overscroll-behavior: contain; }
+    dialog.modal-dialog::backdrop { background: var(--bg-overlay); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+    .dialog-card { display: flex; flex-direction: column; }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border-subtle); }
+    .dialog-title { margin: 0; font-size: 1.12rem; }
+    .dialog-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
+    .form-group { margin: 0; padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 12px; }
+    .form-legend { padding: 0 6px; font-size: 0.84rem; font-weight: 700; color: var(--amber); }
+    .form-help { margin: 0; font-size: 0.82rem; color: var(--text-secondary); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 0.84rem; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      min-height: 40px; padding: 8px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium); background: var(--bg-void); color: var(--text-primary);
+    }
+    .field textarea.json-textarea {
+      min-height: 220px; resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.8rem; line-height: 1.5;
+    }
+    .field-hint { font-size: 0.76rem; color: var(--text-muted); }
+    .import-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .import-feedback { padding: 10px 12px; border-radius: var(--radius-sm); font-size: 0.83rem; }
+    .import-feedback--err { background: var(--coral-soft); border: 1px solid var(--coral-border); color: var(--coral); }
+    .checkbox-label { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; cursor: pointer; }
+    .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--border-subtle); }
+    .dialog-actions--end { justify-content: flex-end; }
+    .dialog-actions__right { display: flex; gap: 10px; }
+
+    @media (max-width: 960px) { .hero-panel, .vn-layout, .boss-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .stats-grid, .stage-stepper { grid-template-columns: 1fr; }
+      .hide-sm { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+    @media (forced-colors: active) {
+      .day-tile, .choice-btn, .word-block, .prop-hotspot { border: 1px solid ButtonText; }
+      .btn--primary, .btn--jade { border: 2px solid ButtonText; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Lewati ke konten utama</a>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="top-bar">
+    <div class="top-bar__inner">
+      <div class="brand">
+        <button type="button" id="brand-home-btn" class="brand__btn" aria-label="Kembali ke Peta Kurikulum 30 Hari">
+          <span class="brand__emblem" aria-hidden="true">야</span>
+          <span class="brand__text">
+            <span class="brand__name">Seoul Nightfall</span>
+            <span class="brand__sub">Comprehensible Input · Hangul-First</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <button type="button" class="nav-pill is-active" data-nav="dashboard" aria-current="page">
+          <span class="nav-pill__dot" aria-hidden="true"></span>
+          <span>Peta 30 Hari</span>
+        </button>
+        <button type="button" class="nav-pill" data-nav="vocab">
+          <span>Bank Frasa</span>
+          <span id="nav-vocab-count" class="badge badge--jade">0</span>
+        </button>
+      </nav>
+
+      <div class="top-bar__controls">
+        <div class="immersion-meter" title="Skor Imersi Anda">
+          <span class="immersion-meter__icon" aria-hidden="true">◈</span>
+          <span class="immersion-meter__label">Imersi</span>
+          <strong id="immersion-score-display" class="immersion-meter__value">100</strong>
+        </div>
+
+        <div class="speed-toggle" role="group" aria-label="Kecepatan suara Korea">
+          <button type="button" class="speed-btn" data-rate="0.8" aria-pressed="false">0.8×</button>
+          <button type="button" class="speed-btn is-active" data-rate="1" aria-pressed="true">1.0×</button>
+        </div>
+
+        <button type="button" id="open-settings-btn" class="icon-btn" aria-label="Pengaturan AI & Audio">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+          </svg>
+          <span class="hide-sm">Pengaturan</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main" tabindex="-1">
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view is-active" aria-labelledby="dashboard-heading">
+      <div class="hero-panel">
+        <div class="hero-panel__content">
+          <div class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            <span>Zero-Translation Immersion · Edisi Hangul</span>
+          </div>
+          <h1 id="dashboard-heading" class="hero-title">
+            Pahami Bahasa Korea lewat <span class="text-amber">Konteks</span>, bukan hafalan terjemahan.
+          </h1>
+          <p class="hero-desc">
+            Jelajahi adegan malam di Seoul, dengarkan audio native <span lang="ko">한국어</span>, tebak makna dari visual &amp; situasi, lalu hadapi simulasi percakapan nyata.
+          </p>
+          <div class="hero-actions">
+            <button type="button" id="continue-episode-btn" class="btn btn--primary">
+              <span>Mulai Episode Hari 1</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" id="open-import-json-btn" class="btn btn--ghost">
+              <span>+ Import JSON</span>
+            </button>
+            <div class="tts-status-pill" id="tts-status-pill">
+              <span class="tts-status-pill__dot" aria-hidden="true"></span>
+              <span id="tts-status-text">Audio Korea siap</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid" aria-label="Ringkasan progres belajar">
+          <div class="stat-card">
+            <span class="stat-card__label">Hari Selesai</span>
+            <strong id="stat-days-completed" class="stat-card__val">0 / 30</strong>
+            <div class="progress-track" aria-hidden="true">
+              <div id="stat-days-bar" class="progress-track__fill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">Poin Imersi</span>
+            <strong id="stat-immersion" class="stat-card__val text-amber">100</strong>
+            <span class="stat-card__meta" id="stat-sos-count">0 kali pakai SOS Hint</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">Kosakata &amp; Pola</span>
+            <strong id="stat-vocab-count" class="stat-card__val text-jade">0</strong>
+            <span class="stat-card__meta">Tersimpan di Bank Frasa</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashboard-notice" class="inline-toast" hidden role="status"></div>
+
+      <section class="curriculum-section" aria-labelledby="curriculum-map-title">
+        <div class="section-header">
+          <div>
+            <h2 id="curriculum-map-title" class="section-title">Peta Kurikulum 30 Hari</h2>
+            <p class="section-subtitle">4 babak mingguan · Klik episode yang terbuka untuk memulai simulasi 4 tahap</p>
+          </div>
+          <div class="legend" aria-label="Keterangan status hari">
+            <span class="legend__item"><span class="legend__dot legend__dot--open"></span>Tersedia</span>
+            <span class="legend__item"><span class="legend__dot legend__dot--done"></span>Selesai</span>
+            <span class="legend__item"><span class="legend__dot legend__dot--locked"></span>Terkunci</span>
+          </div>
+        </div>
+
+        <div id="weeks-container" class="weeks-grid"></div>
+      </section>
+    </section>
+
+    <!-- EPISODE VIEW -->
+    <section id="view-episode" class="view" hidden aria-labelledby="episode-title">
+      <div class="episode-topbar">
+        <button type="button" id="back-to-map-btn" class="btn btn--ghost btn--sm">
+          <span aria-hidden="true">←</span>
+          <span>Peta 30 Hari</span>
+        </button>
+
+        <div class="episode-heading-wrap">
+          <span id="episode-day-badge" class="badge badge--amber">HARI 01</span>
+          <h1 id="episode-title" class="episode-title">Kafe di Hongdae</h1>
+        </div>
+
+        <div class="episode-topbar__right">
+          <button type="button" id="sos-toggle-btn" class="sos-btn" aria-pressed="false">
+            <span class="sos-btn__icon" aria-hidden="true">?</span>
+            <span>SOS Hint</span>
+            <span class="sos-btn__cost">-5 Imersi</span>
+          </button>
+        </div>
+      </div>
+
+      <ol class="stage-stepper" aria-label="Tahapan episode">
+        <li class="stage-step is-active" data-stage-indicator="scene">
+          <span class="stage-step__num">1–2</span>
+          <span class="stage-step__label">Adegan &amp; Pilihan</span>
+        </li>
+        <li class="stage-step" data-stage-indicator="drill">
+          <span class="stage-step__num">3</span>
+          <span class="stage-step__label">Kunci Pola</span>
+        </li>
+        <li class="stage-step" data-stage-indicator="boss">
+          <span class="stage-step__num">4</span>
+          <span class="stage-step__label">Boss Roleplay</span>
+        </li>
+      </ol>
+
+      <!-- STAGE 1 & 2 -->
+      <div id="stage-scene" class="stage-panel">
+        <div class="vn-layout">
+          <div class="vn-stage-card">
+            <div class="vn-stage-card__bar">
+              <span class="vn-stage-label" id="scene-step-counter">Adegan 1 dari 3</span>
+              <span class="vn-stage-hint">Klik objek di adegan untuk mendengar nama Korea-nya</span>
+            </div>
+
+            <div class="svg-stage-wrapper" id="svg-stage-wrapper">
+              <div id="scene-svg-mount" class="scene-svg-mount"></div>
+              <div id="scene-props-overlay" class="scene-props-overlay" aria-label="Objek interaktif di adegan"></div>
+              <div id="prop-inspected-toast" class="prop-inspected-toast" hidden aria-live="polite"></div>
+            </div>
+
+            <div class="props-dock" aria-label="Daftar objek adegan">
+              <span class="props-dock__label">Objek Adegan:</span>
+              <div id="props-chip-list" class="props-chip-list"></div>
+            </div>
+          </div>
+
+          <div class="vn-dialogue-card">
+            <div class="npc-header">
+              <div class="npc-avatar-badge" id="npc-avatar-badge" aria-hidden="true">바리스타</div>
+              <div class="npc-meta">
+                <span class="npc-name" id="npc-name-label">Barista Hongdae</span>
+                <span class="npc-mood" id="npc-mood-label">Ramah · Siap melayani</span>
+              </div>
+              <button type="button" id="replay-npc-audio-btn" class="audio-btn" aria-label="Putar ulang suara dialog NPC">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+                <span>Dengar</span>
+              </button>
+            </div>
+
+            <div class="dialogue-bubble">
+              <p id="npc-dialogue-hangul" class="hangul-lg" lang="ko"></p>
+              <p id="npc-dialogue-sos" class="sos-text" hidden></p>
+              <p id="visual-cue-text" class="visual-cue"></p>
+            </div>
+
+            <div id="npc-feedback-box" class="feedback-box" hidden role="status">
+              <div class="feedback-box__head">
+                <span id="feedback-badge" class="badge"></span>
+                <button type="button" id="replay-feedback-audio-btn" class="btn-link" aria-label="Dengar ulang reaksi NPC">Putar suara</button>
+              </div>
+              <p id="feedback-hangul" class="hangul-md" lang="ko"></p>
+              <p id="feedback-sos" class="sos-text" hidden></p>
+            </div>
+
+            <div class="choices-section">
+              <div class="choices-section__head">
+                <span class="choices-section__title">Pilih respons Anda (klik untuk mendengar &amp; menjawab):</span>
+              </div>
+              <div id="choices-list" class="choices-list"></div>
+            </div>
+
+            <div id="scene-next-wrap" class="scene-next-wrap" hidden>
+              <button type="button" id="scene-next-btn" class="btn btn--jade btn--full">
+                <span id="scene-next-label">Lanjut ke Adegan Berikutnya</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3 -->
+      <div id="stage-drill" class="stage-panel" hidden>
+        <div class="drill-shell">
+          <div class="drill-header">
+            <div>
+              <span class="badge badge--jade">TAHAP 3 · KUNCI POLA</span>
+              <h2 class="drill-title">Susun Potongan Kalimat Korea</h2>
+              <p class="drill-desc">Perhatikan petunjuk visual objek berikut, lalu susun blok Hangul menjadi frasa yang tepat.</p>
+            </div>
+            <div class="drill-progress" id="drill-progress-label">Latihan 1 / 3</div>
+          </div>
+
+          <div class="drill-card">
+            <div class="drill-prompt-visual">
+              <div id="drill-target-icon" class="drill-icon-box" aria-hidden="true"></div>
+              <div class="drill-prompt-meta">
+                <span class="drill-prompt-caption">Target Benda / Aksi:</span>
+                <div id="drill-target-label" class="drill-target-label" lang="ko"></div>
+                <p id="drill-sos-hint" class="sos-text" hidden></p>
+              </div>
+              <button type="button" id="drill-listen-target-btn" class="audio-btn" aria-label="Dengar target kata">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <span>Dengar Kata</span>
+              </button>
+            </div>
+
+            <div class="drill-answer-zone" aria-label="Area jawaban susunan blok">
+              <div id="drill-assembled-slots" class="drill-slots">
+                <span class="drill-placeholder">Ketuk blok Hangul di bawah untuk menyusun kalimat...</span>
+              </div>
+              <button type="button" id="drill-clear-btn" class="btn btn--ghost btn--sm">Hapus</button>
+            </div>
+
+            <div id="drill-blocks-pool" class="drill-pool" aria-label="Pilihan blok Hangul"></div>
+            <div id="drill-feedback" class="drill-feedback" hidden role="status"></div>
+
+            <div class="drill-actions">
+              <button type="button" id="drill-check-btn" class="btn btn--primary" disabled>Periksa Susunan</button>
+              <button type="button" id="drill-next-btn" class="btn btn--jade" hidden>Lanjut Latihan →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 4 -->
+      <div id="stage-boss" class="stage-panel" hidden>
+        <div class="boss-layout">
+          <aside class="boss-briefing">
+            <div class="boss-briefing__head">
+              <span class="badge badge--amber">TAHAP 4 · BOSS ROLEPLAY</span>
+              <span id="boss-mode-badge" class="badge badge--slate">Mode Simulasi Offline</span>
+            </div>
+
+            <h2 class="boss-title" id="boss-mission-title">Misi Kasir Kafe Hongdae</h2>
+            <p id="boss-objective-text" class="boss-objective"></p>
+
+            <div class="mission-checklist" id="boss-checklist" aria-label="Checklist misi"></div>
+
+            <div class="whitelist-box">
+              <h3 class="whitelist-box__title" id="boss-whitelist-title">Kosakata Terkunci (Whitelist Hari 1)</h3>
+              <p class="whitelist-box__note">AI NPC hanya diizinkan berbicara menggunakan kosakata ini agar tetap ramah pemula.</p>
+              <div id="boss-whitelist-chips" class="whitelist-chips"></div>
+            </div>
+
+            <div class="boss-briefing__footer">
+              <button type="button" id="boss-open-settings-btn" class="btn btn--ghost btn--sm btn--full">Atur API Key (Gemini / OpenAI)</button>
+              <button type="button" id="boss-reset-chat-btn" class="btn btn--ghost btn--sm btn--full">Ulangi Percakapan</button>
+            </div>
+          </aside>
+
+          <div class="boss-chat-panel">
+            <div class="boss-chat-header">
+              <div class="boss-chat-npc">
+                <span class="npc-avatar-badge" id="boss-npc-badge" aria-hidden="true">바리스타</span>
+                <div>
+                  <strong class="npc-name" id="boss-npc-name">Barista Hongdae</strong>
+                  <span id="boss-npc-status" class="npc-mood">Menunggu pesanan Anda...</span>
+                </div>
+              </div>
+              <span id="boss-engine-tag" class="engine-tag">Offline Smart NPC</span>
+            </div>
+
+            <div id="boss-messages" class="chat-messages" aria-live="polite"></div>
+
+            <div id="boss-victory-banner" class="victory-banner" hidden>
+              <div class="victory-banner__content">
+                <span class="badge badge--jade">MISI SELESAI</span>
+                <h3 id="boss-victory-title">Selamat! Transaksi di Kafe Hongdae Berhasil</h3>
+                <p id="boss-victory-desc">Anda telah menyelesaikan seluruh 4 tahap episode ini. Kosakata &amp; pola kalimat telah ditambahkan ke Bank Frasa.</p>
+              </div>
+              <button type="button" id="finish-episode-btn" class="btn btn--jade">Selesaikan Hari 1 &amp; Kembali ke Peta →</button>
+            </div>
+
+            <div class="quick-compose" aria-label="Ketuk kata untuk menyisipkan ke pesan">
+              <span class="quick-compose__label">Sisipkan cepat:</span>
+              <div id="boss-quick-chips" class="quick-compose__chips"></div>
+            </div>
+
+            <form id="boss-chat-form" class="chat-form">
+              <label for="boss-chat-input" class="visually-hidden">Ketik balasan dalam Bahasa Korea (Hangul)</label>
+              <input id="boss-chat-input" type="text" lang="ko" autocomplete="off" placeholder="Ketik Hangul... misal: 따뜻한 라떼 주세요">
+              <button type="submit" id="boss-send-btn" class="btn btn--primary">Kirim</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOCAB BANK VIEW -->
+    <section id="view-vocab" class="view" hidden aria-labelledby="vocab-heading">
+      <div class="section-header">
+        <div>
+          <h1 id="vocab-heading" class="section-title">Bank Frasa &amp; Kosakata Terkuasai</h1>
+          <p class="section-subtitle">Semua pola inti dan kosakata dari episode yang sudah Anda buka. Klik item mana pun untuk mendengar audio native.</p>
+        </div>
+        <button type="button" id="vocab-sos-toggle-btn" class="sos-btn" aria-pressed="false">
+          <span class="sos-btn__icon" aria-hidden="true">?</span>
+          <span>Tampilkan Arti</span>
+        </button>
+      </div>
+      <div id="vocab-bank-content" class="vocab-bank-content"></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Seoul Nightfall · Comprehensible Input Korean Simulator · Progres &amp; episode import tersimpan otomatis di browser (LocalStorage).</p>
+  </footer>
+
+  <!-- IMPORT JSON MODAL -->
+  <dialog id="import-json-dialog" class="modal-dialog modal-dialog--lg" closedby="any" aria-labelledby="import-json-title">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="import-json-title" class="dialog-title">Import Episode JSON</h1>
+        <button type="button" id="close-import-x" class="icon-btn" aria-label="Tutup dialog import JSON">✕</button>
+      </div>
+      <form id="import-json-form" class="dialog-body">
+        <div class="import-head-row">
+          <p class="form-help">Tempelkan 1 objek episode JSON atau array <code>[...]</code>. Data akan divalidasi, digabung ke Peta 30 Hari, dan disimpan permanen di <code>localStorage</code>.</p>
+          <button type="button" id="import-sample-btn" class="btn btn--ghost btn--sm">Tempel Contoh Hari 2</button>
+        </div>
+        <div class="field">
+          <label for="import-json-textarea">JSON Episode Baru</label>
+          <textarea id="import-json-textarea" class="json-textarea" spellcheck="false" placeholder='{"day": 2, "week": 1, "title": "Minimarket 24 Jam", "steps": [...], "patternDrills": [...], "bossMission": {"objective": "...", "npcOpening": "..."}}'></textarea>
+          <span class="field-hint">Wajib memuat: <code>day</code>, <code>title</code>, <code>steps</code>, <code>patternDrills</code>, dan <code>bossMission</code>. Opsional: <code>sceneProps[].svg</code> berisi <code>&lt;svg&gt;...&lt;/svg&gt;</code> kustom.</span>
+        </div>
+        <div id="import-json-error" class="import-feedback import-feedback--err" hidden role="alert"></div>
+        <div class="dialog-actions dialog-actions--end">
+          <button type="button" id="cancel-import-btn" class="btn btn--ghost">Batal</button>
+          <button type="submit" class="btn btn--jade">Validasi &amp; Import</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- SETTINGS MODAL -->
+  <dialog id="settings-dialog" class="modal-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="settings-title" class="dialog-title">Pengaturan AI &amp; Audio</h1>
+        <button type="button" id="close-settings-x" class="icon-btn" aria-label="Tutup dialog pengaturan">✕</button>
+      </div>
+      <form id="settings-form" class="dialog-body">
+        <fieldset class="form-group">
+          <legend class="form-legend">Mesin Percakapan Boss Fight (Tahap 4)</legend>
+          <p class="form-help">API Key disimpan lokal di browser dan hanya dikirim langsung ke penyedia AI pilihan Anda. Tanpa API key, aplikasi memakai NPC Simulasi Offline.</p>
+          <div class="field">
+            <label for="setting-provider">Penyedia AI</label>
+            <select id="setting-provider" name="provider">
+              <option value="none">Simulasi Offline (Tanpa API Key)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+          </div>
+          <div class="field" id="api-key-field">
+            <label for="setting-api-key">API Key</label>
+            <input id="setting-api-key" type="password" autocomplete="off" placeholder="Tempel Gemini atau OpenAI API Key Anda">
+          </div>
+          <div class="field" id="model-field">
+            <label for="setting-model">Model AI</label>
+            <input id="setting-model" type="text" placeholder="gemini-2.5-flash atau gpt-4o-mini">
+            <span class="field-hint">Rekomendasi: gemini-2.5-flash (Gemini) atau gpt-4o-mini (OpenAI)</span>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-group">
+          <legend class="form-legend">Audio &amp; Suara Korea (Web Speech API)</legend>
+          <div class="field-row">
+            <label for="setting-autoplay" class="checkbox-label">
+              <input id="setting-autoplay" type="checkbox" checked>
+              <span>Putar suara Korea otomatis saat dialog muncul</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="setting-tts-rate">Kecepatan Bicara</label>
+            <select id="setting-tts-rate" name="ttsRate">
+              <option value="0.8">0.8× (Lebih pelan, cocok pemula)</option>
+              <option value="1">1.0× (Kecepatan natural)</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <div class="dialog-actions">
+          <button type="button" id="open-reset-btn" class="btn btn--danger-outline">Reset Progres</button>
+          <div class="dialog-actions__right">
+            <button type="button" id="cancel-settings-btn" class="btn btn--ghost">Batal</button>
+            <button type="submit" class="btn btn--primary">Simpan Pengaturan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- RESET CONFIRMATION DIALOG -->
+  <dialog id="reset-dialog" class="modal-dialog modal-dialog--sm" closedby="any" aria-labelledby="reset-title">
+    <div class="dialog-card">
+      <div class="dialog-header">
+        <h1 id="reset-title" class="dialog-title">Reset Semua Progres?</h1>
+      </div>
+      <div class="dialog-body">
+        <p class="form-help">Skor Imersi, hari selesai, dan Bank Frasa akan dikembalikan ke awal. API Key dan episode Import JSON tetap tersimpan aman.</p>
+      </div>
+      <form method="dialog" class="dialog-actions dialog-actions--end">
+        <button type="submit" value="cancel" class="btn btn--ghost" autofocus>Batal</button>
+        <button type="submit" value="confirm" class="btn btn--danger">Ya, Reset Progres</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    (function (global) {
+      'use strict';
+
+      /* =========================================================
+         1. CURRICULUM MODULE
+         ========================================================= */
+      const Curriculum = (function () {
+        const WEEKLY_ARCS = [
+          { week: 1, title: 'Minggu 1 · Kehidupan Sehari-hari di Hongdae', theme: 'Bertahan hidup di kafe, minimarket, dan transportasi dasar' },
+          { week: 2, title: 'Minggu 2 · Eksplorasi Kota & Belanja', theme: 'Menawar, bertanya arah, memesan makanan hangat, dan cuaca' },
+          { week: 3, title: 'Minggu 3 · Interaksi Sosial & Situasi Tak Terduga', theme: 'Mengobrol santai, membuat janji, dan mengatasi salah paham' },
+          { week: 4, title: 'Minggu 4 · Percakapan Alami & Misi Mandiri', theme: 'Situasi kompleks di Seoul tanpa bantuan terjemahan' }
+        ];
+
+        const BASE_EPISODES = [
+          {
+            day: 1,
+            week: 1,
+            title: 'Kafe di Hongdae',
+            subtitle: 'Memesan minuman & bayar pakai kartu',
+            coreChunks: [
+              '[Minuman] 주세요 (Tolong kasih...)',
+              '아이스 / 따뜻한 (Dingin / Hangat)',
+              '네 / 아니요 (Ya / Tidak)'
+            ],
+            allowedVocabWhitelist: [
+              '안녕하세요', '어서 오세요', '아이스', '따뜻한', '아메리카노',
+              '라떼', '물', '주세요', '카드', '현금', '여기요', '네', '아니요', '감사합니다'
+            ],
+            sceneProps: [
+              { id: 'iced_americano', hangul: '아이스 아메리카노', hint: 'Es Americano' },
+              { id: 'hot_latte', hangul: '따뜻한 라떼', hint: 'Latte Hangat' },
+              { id: 'water', hangul: '물', hint: 'Air Putih' },
+              { id: 'card', hangul: '카드', hint: 'Kartu Kredit/Debit' },
+              { id: 'cash', hangul: '현금', hint: 'Uang Tunai' }
+            ],
+            steps: [
+              {
+                stepId: 1,
+                npcEmotion: 'welcoming',
+                npcHangul: '어서 오세요! 뭐 드릴까요?',
+                sosTranslation: 'Selamat datang! Mau pesan apa?',
+                visualCue: 'Barista tersenyum di balik meja kasir menunjuk papan menu minuman.',
+                choices: [
+                  {
+                    hangul: '아이스 아메리카노 주세요.',
+                    sosTranslation: 'Tolong Iced Americano.',
+                    isCorrect: true,
+                    npcReactionHangul: '네, 알겠습니다!',
+                    npcReactionSos: 'Baik, dimengerti!'
+                  },
+                  {
+                    hangul: '아니요, 감사합니다.',
+                    sosTranslation: 'Tidak, terima kasih.',
+                    isCorrect: false,
+                    npcReactionHangul: '어? 주문 안 하세요?',
+                    npcReactionSos: 'Eh? Tidak jadi pesan?'
+                  }
+                ]
+              },
+              {
+                stepId: 2,
+                npcEmotion: 'asking',
+                npcHangul: '따뜻한 라떼도 드릴까요?',
+                sosTranslation: 'Mau latte hangat juga?',
+                visualCue: 'Barista menunjuk cangkir latte hangat dan gelas air putih di meja kasir.',
+                choices: [
+                  {
+                    hangul: '아니요, 물 주세요.',
+                    sosTranslation: 'Tidak, tolong kasih air putih.',
+                    isCorrect: true,
+                    npcReactionHangul: '네, 물 여기요.',
+                    npcReactionSos: 'Baik, ini air putihnya.'
+                  },
+                  {
+                    hangul: '네, 카드 주세요.',
+                    sosTranslation: 'Ya, tolong kasih kartu.',
+                    isCorrect: false,
+                    npcReactionHangul: '네? 카드는 손님 거잖아요.',
+                    npcReactionSos: 'Hah? Kartu kan milik Anda (pelanggan).'
+                  }
+                ]
+              },
+              {
+                stepId: 3,
+                npcEmotion: 'payment',
+                npcHangul: '카드로 하세요?',
+                sosTranslation: 'Bayar pakai kartu?',
+                visualCue: 'Mesin EDC kartu menyala di meja, sementara ada stiker uang tunai dicoret.',
+                choices: [
+                  {
+                    hangul: '네, 카드 여기요.',
+                    sosTranslation: 'Ya, ini kartunya.',
+                    isCorrect: true,
+                    npcReactionHangul: '감사합니다!',
+                    npcReactionSos: 'Terima kasih!'
+                  },
+                  {
+                    hangul: '아니요, 현금 여기요.',
+                    sosTranslation: 'Tidak, ini uang tunainya.',
+                    isCorrect: false,
+                    npcReactionHangul: '죄송해요, 현금은 안 돼요.',
+                    npcReactionSos: 'Maaf, uang tunai tidak bisa.'
+                  }
+                ]
+              }
+            ],
+            patternDrills: [
+              { targetItem: '물', hint: 'Air putih', blocks: ['물', '주세요', '카드'], answer: '물 주세요' },
+              { targetItem: '따뜻한 라떼', hint: 'Latte hangat', blocks: ['아이스', '따뜻한 라떼', '주세요'], answer: '따뜻한 라떼 주세요' },
+              { targetItem: '카드', hint: 'Kartu', blocks: ['여기요', '카드', '아니요'], answer: '카드 여기요' }
+            ],
+            bossMission: {
+              objective: "Pesan '따뜻한 라떼' (Latte hangat) dan bayar pakai '카드' (kartu).",
+              npcOpening: '어서 오세요! 뭐 드릴까요?'
+            }
+          }
+        ];
+
+        const CURRICULUM_EPISODES = BASE_EPISODES.map((ep) => JSON.parse(JSON.stringify(ep)));
+
+        const ROADMAP_STUBS = [
+          { day: 2, week: 1, title: 'Minimarket 24 Jam', subtitle: 'Membeli camilan & kantong plastik' },
+          { day: 3, week: 1, title: 'Jajanan Street Food', subtitle: 'Memesan tteokbokki & eomuk' },
+          { day: 4, week: 1, title: 'Stasiun Subway Seoul', subtitle: 'Tanya toilet, kereta & arah' },
+          { day: 5, week: 1, title: 'Toko Roti Yeonnam', subtitle: 'Menanyakan jumlah & harga satuan' },
+          { day: 6, week: 1, title: 'Apotek Lokal', subtitle: 'Menunjuk gejala ringan sederhana' },
+          { day: 7, week: 1, title: 'Review Akhir Minggu 1', subtitle: 'Misi keliling Hongdae beruntun' },
+          { day: 8, week: 2, title: 'Toko Pakaian Seongsu', subtitle: 'Ukuran, warna & ruang pas' },
+          { day: 9, week: 2, title: 'Pasar Gwangjang', subtitle: 'Berbagi meja & memesan porsi' },
+          { day: 10, week: 2, title: 'Halte Bus Malam', subtitle: 'Memastikan arah & nomor bus' },
+          { day: 11, week: 2, title: 'Toko Kosmetik Myeongdong', subtitle: 'Meminta sampel & rekomendasi' },
+          { day: 12, week: 2, title: 'Taman Sungai Han', subtitle: 'Sewa tikar & pesan ayam goreng' },
+          { day: 13, week: 2, title: 'Hari Hujan di Seoul', subtitle: 'Membeli payung & berteduh' },
+          { day: 14, week: 2, title: 'Review Akhir Minggu 2', subtitle: 'Simulasi belanja & navigasi kota' },
+          { day: 15, week: 3, title: 'Kenalan di Guesthouse', subtitle: 'Asal negara & tujuan perjalanan' },
+          { day: 16, week: 3, title: 'Restoran BBQ Korea', subtitle: 'Minta tambah lauk & alat makan' },
+          { day: 17, week: 3, title: 'Janji Ketemu Teman', subtitle: 'Jam, tempat & keterlambatan' },
+          { day: 18, week: 3, title: 'Salah Naik Kereta', subtitle: 'Bertanya arah balik ke petugas' },
+          { day: 19, week: 3, title: 'Bioskop Indie', subtitle: 'Pilih kursi & waktu tayang' },
+          { day: 20, week: 3, title: 'Studio Foto Bukchon', subtitle: 'Meminta izin & instruksi pose' },
+          { day: 21, week: 3, title: 'Review Akhir Minggu 3', subtitle: 'Interaksi sosial spontan' },
+          { day: 22, week: 4, title: 'Klinik & Reservasi', subtitle: 'Menyebut waktu & keluhan dasar' },
+          { day: 23, week: 4, title: 'Kantor Pos Seoul', subtitle: 'Mengirim kartu pos ke Indonesia' },
+          { day: 24, week: 4, title: 'Diskusi Hobi di Kafe', subtitle: 'Musik, film & makanan favorit' },
+          { day: 25, week: 4, title: 'Taksi Tengah Malam', subtitle: 'Menyebut tujuan & tempat berhenti' },
+          { day: 26, week: 4, title: 'Toko Buku Kyobo', subtitle: 'Mencari rak & bertanya staf' },
+          { day: 27, week: 4, title: 'Pesanan Salah Datang', subtitle: 'Menyampaikan koreksi dengan sopan' },
+          { day: 28, week: 4, title: 'Check-out Hotel', subtitle: 'Titip koper & panggil taksi' },
+          { day: 29, week: 4, title: 'Bandara Incheon', subtitle: 'Konter bagasi & gerbang keberangkatan' },
+          { day: 30, week: 4, title: 'Misi Final: Sehari di Seoul', subtitle: 'Roleplay terbuka penuh tanpa SOS' }
+        ];
+
+        const VOCAB_MEANINGS = {
+          '안녕하세요': 'Halo / Selamat pagi-sore-malam',
+          '어서 오세요': 'Selamat datang (oleh staf toko)',
+          '아이스': 'Es / Dingin',
+          '따뜻한': 'Hangat / Panas',
+          '아메리카노': 'Americano',
+          '라떼': 'Latte',
+          '물': 'Air putih',
+          '주세요': 'Tolong berikan / Pesan...',
+          '카드': 'Kartu (kredit/debit)',
+          '현금': 'Uang tunai',
+          '여기요': 'Ini dia / Permisi (menyerahkan sesuatu)',
+          '네': 'Ya / Baik',
+          '아니요': 'Tidak / Bukan',
+          '감사합니다': 'Terima kasih'
+        };
+
+        function registerVocabMeaningsFromEpisode(ep) {
+          if (!ep || typeof ep !== 'object') return;
+          if (ep.vocabMeanings && typeof ep.vocabMeanings === 'object') {
+            Object.keys(ep.vocabMeanings).forEach((k) => {
+              if (k && typeof ep.vocabMeanings[k] === 'string' && ep.vocabMeanings[k].trim()) {
+                VOCAB_MEANINGS[k.trim()] = ep.vocabMeanings[k].trim();
+              }
+            });
+          }
+          if (Array.isArray(ep.sceneProps)) {
+            ep.sceneProps.forEach((p) => {
+              if (p && p.hangul && p.hint && !VOCAB_MEANINGS[p.hangul]) {
+                VOCAB_MEANINGS[p.hangul] = p.hint;
+              }
+            });
+          }
+        }
+
+        function normalizeEpisode(raw) {
+          if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+            throw new Error('Setiap episode harus berupa objek JSON.');
+          }
+          const day = Number(raw.day);
+          if (!Number.isInteger(day) || day < 1) {
+            throw new Error('Field "day" harus berupa bilangan bulat >= 1.');
+          }
+          if (typeof raw.title !== 'string' || !raw.title.trim()) {
+            throw new Error(`Episode Hari ${day}: field "title" wajib diisi.`);
+          }
+          if (!Array.isArray(raw.steps) || raw.steps.length === 0) {
+            throw new Error(`Episode Hari ${day}: "steps" harus berupa array tidak kosong.`);
+          }
+
+          const steps = raw.steps.map((step, idx) => {
+            if (!step || typeof step.npcHangul !== 'string' || !step.npcHangul.trim()) {
+              throw new Error(`Episode Hari ${day} step ${idx + 1}: "npcHangul" wajib diisi.`);
+            }
+            if (!Array.isArray(step.choices) || step.choices.length === 0) {
+              throw new Error(`Episode Hari ${day} step ${idx + 1}: "choices" wajib berupa array tidak kosong.`);
+            }
+            const choices = step.choices.map((ch, cIdx) => {
+              if (!ch || typeof ch.hangul !== 'string' || !ch.hangul.trim()) {
+                throw new Error(`Episode Hari ${day} step ${idx + 1} pilihan ${cIdx + 1}: "hangul" wajib diisi.`);
+              }
+              if (typeof ch.isCorrect !== 'boolean') {
+                throw new Error(`Episode Hari ${day} step ${idx + 1} pilihan ${cIdx + 1}: "isCorrect" harus boolean (true/false).`);
+              }
+              if (typeof ch.npcReactionHangul !== 'string' || !ch.npcReactionHangul.trim()) {
+                throw new Error(`Episode Hari ${day} step ${idx + 1} pilihan ${cIdx + 1}: "npcReactionHangul" wajib diisi.`);
+              }
+              return {
+                hangul: ch.hangul.trim(),
+                sosTranslation: typeof ch.sosTranslation === 'string' ? ch.sosTranslation.trim() : '',
+                isCorrect: ch.isCorrect,
+                npcReactionHangul: ch.npcReactionHangul.trim(),
+                npcReactionSos: typeof ch.npcReactionSos === 'string' ? ch.npcReactionSos.trim() : ''
+              };
+            });
+
+            return {
+              stepId: Number(step.stepId) || idx + 1,
+              npcEmotion: typeof step.npcEmotion === 'string' ? step.npcEmotion : 'welcoming',
+              npcHangul: step.npcHangul.trim(),
+              sosTranslation: typeof step.sosTranslation === 'string' ? step.sosTranslation.trim() : '',
+              visualCue: typeof step.visualCue === 'string' ? step.visualCue.trim() : '',
+              choices
+            };
+          });
+
+          if (!Array.isArray(raw.patternDrills) || raw.patternDrills.length === 0) {
+            throw new Error(`Episode Hari ${day}: "patternDrills" harus berupa array tidak kosong.`);
+          }
+          const patternDrills = raw.patternDrills.map((dr, dIdx) => {
+            if (!dr || typeof dr.targetItem !== 'string' || !dr.targetItem.trim()) {
+              throw new Error(`Episode Hari ${day} drill ${dIdx + 1}: "targetItem" wajib diisi.`);
+            }
+            if (!Array.isArray(dr.blocks) || dr.blocks.length === 0) {
+              throw new Error(`Episode Hari ${day} drill ${dIdx + 1}: "blocks" wajib berupa array kata.`);
+            }
+            if (typeof dr.answer !== 'string' || !dr.answer.trim()) {
+              throw new Error(`Episode Hari ${day} drill ${dIdx + 1}: "answer" wajib diisi.`);
+            }
+            return {
+              targetItem: dr.targetItem.trim(),
+              hint: typeof dr.hint === 'string' ? dr.hint.trim() : '',
+              blocks: dr.blocks.map((b) => String(b).trim()).filter(Boolean),
+              answer: dr.answer.trim()
+            };
+          });
+
+          if (!raw.bossMission || typeof raw.bossMission.objective !== 'string' || !raw.bossMission.objective.trim() ||
+              typeof raw.bossMission.npcOpening !== 'string' || !raw.bossMission.npcOpening.trim()) {
+            throw new Error(`Episode Hari ${day}: "bossMission" wajib memuat "objective" dan "npcOpening".`);
+          }
+
+          const sceneProps = Array.isArray(raw.sceneProps)
+            ? raw.sceneProps
+                .filter((p) => p && typeof p.hangul === 'string' && p.hangul.trim())
+                .map((p, pIdx) => ({
+                  id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : `prop_${day}_${pIdx + 1}`,
+                  hangul: p.hangul.trim(),
+                  hint: typeof p.hint === 'string' ? p.hint.trim() : '',
+                  svg: typeof p.svg === 'string' ? p.svg.trim() : ''
+                }))
+            : [];
+
+          const whitelist = Array.isArray(raw.allowedVocabWhitelist)
+            ? raw.allowedVocabWhitelist.map((w) => String(w).trim()).filter(Boolean)
+            : [];
+
+          const coreChunks = Array.isArray(raw.coreChunks)
+            ? raw.coreChunks.map((c) => String(c).trim()).filter(Boolean)
+            : [];
+
+          const weekNum = Number(raw.week);
+          const computedWeek = Number.isInteger(weekNum) && weekNum >= 1 && weekNum <= 4
+            ? weekNum
+            : Math.min(4, Math.ceil(day / 7));
+
+          return {
+            day,
+            week: computedWeek,
+            title: raw.title.trim(),
+            subtitle: typeof raw.subtitle === 'string' && raw.subtitle.trim() ? raw.subtitle.trim() : `Episode Hari ${day}`,
+            npcName: typeof raw.npcName === 'string' && raw.npcName.trim() ? raw.npcName.trim() : '',
+            npcBadge: typeof raw.npcBadge === 'string' && raw.npcBadge.trim() ? raw.npcBadge.trim() : '',
+            coreChunks,
+            allowedVocabWhitelist: whitelist,
+            sceneProps,
+            steps,
+            patternDrills,
+            bossMission: {
+              objective: raw.bossMission.objective.trim(),
+              npcOpening: raw.bossMission.npcOpening.trim(),
+              npcOpeningSos: typeof raw.bossMission.npcOpeningSos === 'string' ? raw.bossMission.npcOpeningSos.trim() : '',
+              targetKeywords: Array.isArray(raw.bossMission.targetKeywords)
+                ? raw.bossMission.targetKeywords.map((k) => String(k).trim()).filter(Boolean)
+                : []
+            },
+            vocabMeanings: raw.vocabMeanings && typeof raw.vocabMeanings === 'object' ? raw.vocabMeanings : {}
+          };
+        }
+
+        function upsertEpisode(ep) {
+          registerVocabMeaningsFromEpisode(ep);
+          const idx = CURRICULUM_EPISODES.findIndex((item) => item.day === ep.day);
+          if (idx >= 0) CURRICULUM_EPISODES[idx] = ep;
+          else CURRICULUM_EPISODES.push(ep);
+          CURRICULUM_EPISODES.sort((a, b) => a.day - b.day);
+        }
+
+        function applyCustomEpisodes(customList) {
+          if (!Array.isArray(customList)) return;
+          customList.forEach((raw) => {
+            try { upsertEpisode(normalizeEpisode(raw)); } catch (_err) { /* skip */ }
+          });
+        }
+
+        function parseAndValidateImport(jsonText) {
+          let parsed;
+          try { parsed = JSON.parse(jsonText); } catch (err) { throw new Error(`Syntax JSON tidak valid: ${err.message}`); }
+          const items = Array.isArray(parsed) ? parsed : [parsed];
+          if (items.length === 0) throw new Error('Array JSON kosong. Masukkan minimal 1 objek episode.');
+          return items.map((item) => normalizeEpisode(item));
+        }
+
+        function getEpisodeByDay(dayNumber) {
+          return CURRICULUM_EPISODES.find((ep) => ep.day === Number(dayNumber)) || null;
+        }
+
+        function getDayCardData(dayNumber) {
+          const full = getEpisodeByDay(dayNumber);
+          if (full) return { day: full.day, week: full.week, title: full.title, subtitle: full.subtitle, hasContent: true };
+          const stub = ROADMAP_STUBS.find((item) => item.day === Number(dayNumber));
+          if (stub) return Object.assign({}, stub, { hasContent: false });
+          return { day: dayNumber, week: Math.min(4, Math.ceil(dayNumber / 7)), title: `Episode Hari ${dayNumber}`, subtitle: 'Segera hadir di JSON kurikulum', hasContent: false };
+        }
+
+        function getCumulativeWhitelist(upToDay) {
+          const set = new Set();
+          CURRICULUM_EPISODES.filter((ep) => ep.day <= upToDay).forEach((ep) => {
+            (ep.allowedVocabWhitelist || []).forEach((w) => set.add(w));
+          });
+          return Array.from(set);
+        }
+
+        function getExtraDaysAbove30() {
+          return CURRICULUM_EPISODES.filter((ep) => ep.day > 30);
+        }
+
+        return {
+          WEEKLY_ARCS, CURRICULUM_EPISODES, VOCAB_MEANINGS,
+          applyCustomEpisodes, upsertEpisode, parseAndValidateImport,
+          getEpisodeByDay, getDayCardData, getCumulativeWhitelist, getExtraDaysAbove30
+        };
+      })();
+
+      /* =========================================================
+         2. STORAGE MODULE (PERMANENT LOCALSTORAGE)
+         ========================================================= */
+      const Storage = (function () {
+        const STORAGE_KEY = 'korea_ci_app_state_v1';
+        const DEFAULT_STATE = {
+          immersionScore: 100, sosUsedCount: 0, unlockedSosIds: [], completedDays: [],
+          learnedChunks: [], learnedVocab: [], customEpisodes: [],
+          ttsRate: 1, autoPlayAudio: true, aiProvider: 'none', apiKey: '', aiModel: 'gemini-2.5-flash'
+        };
+
+        function safeParse(raw) {
+          try { const p = JSON.parse(raw); return p && typeof p === 'object' ? p : null; } catch (_e) { return null; }
+        }
+
+        function uniquePositiveNumbers(arr) {
+          if (!Array.isArray(arr)) return [];
+          const set = new Set();
+          arr.forEach((n) => { const num = Number(n); if (Number.isInteger(num) && num >= 1) set.add(num); });
+          return Array.from(set).sort((a, b) => a - b);
+        }
+
+        function loadState() {
+          let raw = null;
+          try { raw = global.localStorage.getItem(STORAGE_KEY); } catch (_e) { raw = null; }
+          const saved = safeParse(raw);
+          if (!saved) {
+            return Object.assign({}, DEFAULT_STATE, { unlockedSosIds: [], completedDays: [], learnedChunks: [], learnedVocab: [], customEpisodes: [] });
+          }
+          return Object.assign({}, DEFAULT_STATE, saved, {
+            immersionScore: typeof saved.immersionScore === 'number' && !Number.isNaN(saved.immersionScore) ? saved.immersionScore : 100,
+            sosUsedCount: typeof saved.sosUsedCount === 'number' && !Number.isNaN(saved.sosUsedCount) ? saved.sosUsedCount : 0,
+            unlockedSosIds: Array.isArray(saved.unlockedSosIds) ? saved.unlockedSosIds : [],
+            completedDays: uniquePositiveNumbers(saved.completedDays),
+            learnedChunks: Array.isArray(saved.learnedChunks) ? saved.learnedChunks : [],
+            learnedVocab: Array.isArray(saved.learnedVocab) ? saved.learnedVocab : [],
+            customEpisodes: Array.isArray(saved.customEpisodes) ? saved.customEpisodes : []
+          });
+        }
+
+        function saveState(state) {
+          try { global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) { /* ignore */ }
+        }
+
+        function resetProgress(state) {
+          const next = Object.assign({}, DEFAULT_STATE, {
+            ttsRate: state.ttsRate, autoPlayAudio: state.autoPlayAudio, aiProvider: state.aiProvider,
+            apiKey: state.apiKey, aiModel: state.aiModel,
+            customEpisodes: Array.isArray(state.customEpisodes) ? state.customEpisodes : [],
+            unlockedSosIds: [], completedDays: [], learnedChunks: [], learnedVocab: []
+          });
+          saveState(next);
+          return next;
+        }
+
+        return { loadState, saveState, resetProgress };
+      })();
+
+      /* =========================================================
+         3. SPEECH MODULE (SEQUENTIAL QUEUE & NO PREMATURE CANCEL)
+         ========================================================= */
+      const Speech = (function () {
+        let cachedVoice = null;
+        let statusCallback = null;
+        let activeToken = 0;
+        let queueTail = Promise.resolve();
+        let activeResolve = null;
+        let activeTimer = null;
+        let currentUtterance = null;
+        let lastCancelAt = 0;
+        const pendingDelays = new Set();
+
+        function pickKoreanVoice() {
+          if (!('speechSynthesis' in global)) return null;
+          const voices = global.speechSynthesis.getVoices() || [];
+          const koVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('ko'));
+          if (!koVoices.length) return null;
+          const preferred = ['google', 'sunhi', 'heami', 'yuna', 'sora', 'natural'];
+          for (const kw of preferred) {
+            const found = koVoices.find((v) => v.name.toLowerCase().includes(kw));
+            if (found) return found;
+          }
+          return koVoices[0];
+        }
+
+        function refreshVoices() {
+          cachedVoice = pickKoreanVoice();
+          if (typeof statusCallback === 'function') statusCallback(getStatus());
+        }
+
+        function init(onStatusChange) {
+          statusCallback = onStatusChange || null;
+          if (!('speechSynthesis' in global)) {
+            if (statusCallback) statusCallback(getStatus());
+            return;
+          }
+          refreshVoices();
+          if (typeof global.speechSynthesis.addEventListener === 'function') {
+            global.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+          } else {
+            global.speechSynthesis.onvoiceschanged = refreshVoices;
+          }
+        }
+
+        function getStatus() {
+          if (!('speechSynthesis' in global)) return { supported: false, hasKoreanVoice: false, label: 'Browser tidak mendukung Web Speech' };
+          if (!cachedVoice) cachedVoice = pickKoreanVoice();
+          if (cachedVoice) return { supported: true, hasKoreanVoice: true, label: `Suara ko-KR aktif (${cachedVoice.name.split(' ')[0]})` };
+          return { supported: true, hasKoreanVoice: false, label: 'Web Speech siap (pakai ko-KR default)' };
+        }
+
+        function clearPendingSpeech() {
+          if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+          currentUtterance = null;
+          if (activeResolve) { const r = activeResolve; activeResolve = null; r(false); }
+        }
+
+        function clearPendingDelays() {
+          pendingDelays.forEach((entry) => { clearTimeout(entry.timer); entry.resolve(false); });
+          pendingDelays.clear();
+        }
+
+        function getToken() { return activeToken; }
+
+        function delay(ms, expectedToken) {
+          const targetToken = typeof expectedToken === 'number' ? expectedToken : activeToken;
+          if (targetToken !== activeToken) return Promise.resolve(false);
+          return new Promise((resolve) => {
+            const entry = { timer: null, resolve };
+            entry.timer = setTimeout(() => {
+              pendingDelays.delete(entry);
+              resolve(targetToken === activeToken);
+            }, ms);
+            pendingDelays.add(entry);
+          });
+        }
+
+        async function waitMicroPauseIfCancelled(tokenAtStart) {
+          const elapsed = Date.now() - lastCancelAt;
+          if (lastCancelAt === 0 || elapsed >= 50) return tokenAtStart === activeToken;
+          return delay(50 - elapsed, tokenAtStart);
+        }
+
+        async function speakSingle(text, rate, tokenAtStart) {
+          if (!text || !('speechSynthesis' in global) || tokenAtStart !== activeToken) return false;
+          const canProceed = await waitMicroPauseIfCancelled(tokenAtStart);
+          if (!canProceed || tokenAtStart !== activeToken) return false;
+
+          return new Promise((resolve) => {
+            let settled = false;
+            const finish = (ok) => {
+              if (settled) return;
+              settled = true;
+              if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+              currentUtterance = null;
+              if (activeResolve === finish) activeResolve = null;
+              resolve(ok);
+            };
+            activeResolve = finish;
+
+            try {
+              const numericRate = Number(rate) === 0.8 ? 0.8 : 1.0;
+              const utter = new SpeechSynthesisUtterance(text);
+              utter.lang = 'ko-KR';
+              if (cachedVoice) utter.voice = cachedVoice;
+              utter.rate = numericRate;
+              utter.pitch = 1.0;
+              utter.onend = () => finish(true);
+              utter.onerror = () => finish(false);
+              currentUtterance = utter;
+              const maxWaitMs = Math.max(4500, Math.ceil((text.length * 450 + 2500) / numericRate));
+              activeTimer = setTimeout(() => finish(true), maxWaitMs);
+              if (global.speechSynthesis.paused) global.speechSynthesis.resume();
+              global.speechSynthesis.speak(utter);
+            } catch (_err) {
+              finish(false);
+            }
+          });
+        }
+
+        function speakAsync(text, rate, options) {
+          const opts = options || {};
+          if (opts.interrupt) stop();
+          const token = activeToken;
+          const run = () => speakSingle(text, rate, token);
+          queueTail = queueTail.then(run, run);
+          return queueTail;
+        }
+
+        function speak(text, rate) { return speakAsync(text, rate, { interrupt: true }); }
+
+        function stop() {
+          activeToken += 1;
+          clearPendingSpeech();
+          clearPendingDelays();
+          if ('speechSynthesis' in global) {
+            try { lastCancelAt = Date.now(); global.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
+          }
+          queueTail = Promise.resolve();
+        }
+
+        return { init, getStatus, getToken, speak, speakAsync, delay, stop };
+      })();
+
+      /* =========================================================
+         4. SCENE MODULE (16 COMPACT SVG ICONS + CUSTOM SVG + DYNAMIC LOCATIONS)
+         ========================================================= */
+      const Scene = (function () {
+        const PROP_ALIASES = {
+          ramen: 'ramyun', samgak_kimbap: 'kimbap', samgak: 'kimbap',
+          plastic_bag: 'bag', toilet: 'restroom', wc: 'restroom',
+          station: 'subway', train: 'subway', metro: 'subway',
+          price: 'price_tag', won: 'price_tag', odeng: 'eomuk'
+        };
+
+        // Kamus 16 ikon ringkas (4-6 elemen SVG, viewBox 64x48, kontras lembut di atas latar gelap)
+        const PROP_SVG_DICTIONARY = {
+          iced_americano: `<line x1="36" y1="3" x2="31" y2="38" stroke="#62d2b0" stroke-width="3" stroke-linecap="round"/><polygon points="19,12 45,12 41,44 23,44" fill="rgba(164,214,238,0.22)" stroke="#9cd0ea" stroke-width="1.8"/><polygon points="21,21 43,21 40,43 24,43" fill="#4b2b1a"/><rect x="24" y="15" width="7" height="7" rx="1.5" fill="#d9f2fc" opacity="0.78"/><rect x="33" y="16" width="7" height="7" rx="1.5" fill="#d9f2fc" opacity="0.7"/><ellipse cx="32" cy="12" rx="13" ry="2.6" fill="rgba(218,238,248,0.45)"/>`,
+          hot_latte: `<path d="M25 11 Q21 6 26 2 M36 10 Q32 5 37 1" stroke="#eab468" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="41" rx="18" ry="4" fill="#2c3445" stroke="#536079"/><path d="M44 21 C53 21,53 35,43 35" stroke="#e4dacb" stroke-width="3.5" fill="none"/><path d="M17 17 L44 17 L41 39 C40 42,21 42,20 39 Z" fill="#efe6d7" stroke="#c3b6a2" stroke-width="1.4"/><ellipse cx="30.5" cy="17" rx="13" ry="4" fill="#c68f5d"/><circle cx="30.5" cy="17" r="3" fill="#f9efe0"/>`,
+          water: `<rect x="27" y="4" width="10" height="5" rx="1.5" fill="#4aaee0"/><path d="M26 9 L38 9 L41 15 L41 42 C41 44,23 44,23 42 L23 15 Z" fill="rgba(120,208,240,0.25)" stroke="#8ad4f0" stroke-width="1.7"/><rect x="24" y="22" width="16" height="19" rx="1" fill="rgba(78,194,224,0.4)"/><rect x="23.5" y="19" width="17" height="8" fill="#2c7da6" opacity="0.88"/><circle cx="32" cy="23" r="2.6" fill="#dff6ff"/>`,
+          card: `<rect x="11" y="10" width="42" height="27" rx="4.5" fill="#21324d" stroke="#e6a756" stroke-width="1.8" transform="rotate(-6 32 24)"/><rect x="11" y="16" width="42" height="5" fill="#0d1421" transform="rotate(-6 32 24)"/><rect x="16" y="25" width="9" height="7" rx="1.5" fill="#f0b865" transform="rotate(-6 32 24)"/><line x1="29" y1="27" x2="47" y2="25" stroke="#b6c3d6" stroke-width="2" stroke-linecap="round"/><circle cx="46" cy="13" r="2" fill="#4ec2a0"/>`,
+          cash: `<rect x="12" y="14" width="43" height="24" rx="2.5" fill="#295945" stroke="#6ec29c" stroke-width="1.2" transform="rotate(4 32 24)"/><rect x="8" y="10" width="43" height="24" rx="2.5" fill="#367359" stroke="#9be0be" stroke-width="1.5" transform="rotate(4 32 24)"/><circle cx="30" cy="22" r="7.5" fill="rgba(241,237,228,0.16)" stroke="#bcefd6"/><text x="30" y="25.5" text-anchor="middle" fill="#effcf5" font-size="10" font-weight="700">₩</text>`,
+          kimbap: `<circle cx="39" cy="22" r="12" fill="#18202c" stroke="#5b6d8a" stroke-width="1.6"/><circle cx="39" cy="22" r="9.5" fill="#f2ede2"/><circle cx="24" cy="27" r="13.5" fill="#18202c" stroke="#7185a6" stroke-width="1.7"/><circle cx="24" cy="27" r="10.5" fill="#faf7f0"/><rect x="19" y="22" width="4.5" height="4.5" rx="1" fill="#f08c4b"/><rect x="24.5" y="22" width="4.5" height="4.5" rx="1" fill="#f5d058"/><rect x="19" y="27.5" width="4.5" height="4.5" rx="1" fill="#52bd8f"/><rect x="24.5" y="27.5" width="4.5" height="4.5" rx="1" fill="#e87a82"/>`,
+          ramyun: `<path d="M23 11 Q20 6 24 2 M33 10 Q30 5 34 1" stroke="#f2ba6b" stroke-width="1.7" fill="none" stroke-linecap="round"/><line x1="36" y1="6" x2="54" y2="19" stroke="#e6b87d" stroke-width="2" stroke-linecap="round"/><line x1="34" y1="10" x2="53" y2="23" stroke="#d49e5d" stroke-width="2" stroke-linecap="round"/><ellipse cx="30" cy="21" rx="17" ry="6" fill="#d95344" stroke="#f28979" stroke-width="1.3"/><path d="M18 21 Q22 17 26 21 T34 21 T42 21" stroke="#ffd873" stroke-width="2.2" fill="none"/><path d="M13 21 C13 38,21 43,30 43 C39 43,47 38,47 21 Z" fill="#c93b33" stroke="#f0786c" stroke-width="1.4"/>`,
+          milk: `<polygon points="22,6 40,6 44,14 20,14" fill="#63b5e8" stroke="#b9e6ff" stroke-width="1.3"/><rect x="20" y="14" width="24" height="29" rx="1.5" fill="#f2f6fa" stroke="#9ecae8" stroke-width="1.4"/><rect x="20" y="24" width="24" height="10" fill="#4ea3db"/><circle cx="32" cy="29" r="3" fill="#ffffff"/><line x1="23" y1="10" x2="39" y2="10" stroke="#ffffff" stroke-width="1.2" opacity="0.7"/>`,
+          bag: `<path d="M24 16 C24 7,40 7,40 16" stroke="#8de0c5" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M17 16 L47 16 L50 42 C50 43.5,48.5 44,47 44 L17 44 C15.5 44,14 43.5,14 42 Z" fill="#d9efe8" stroke="#6cc9ab" stroke-width="1.6"/><path d="M41 16 L47 16 L50 42 L42 44 Z" fill="#b7dfd2"/><path d="M26 29 L32 34 L38 27" stroke="#2c7a62" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+          tteokbokki: `<ellipse cx="32" cy="33" rx="23" ry="9" fill="#2c3547" stroke="#64748b" stroke-width="1.5"/><ellipse cx="32" cy="32" rx="18" ry="6" fill="#b82b24"/><rect x="18" y="24" width="13" height="6" rx="3" fill="#f25e49" transform="rotate(-10 24 27)"/><rect x="30" y="22" width="14" height="6" rx="3" fill="#e64532" transform="rotate(8 37 25)"/><rect x="23" y="29" width="14" height="6" rx="3" fill="#f7735e"/><circle cx="28" cy="27" r="1.2" fill="#fff0c2"/><circle cx="37" cy="26" r="1.2" fill="#fff0c2"/>`,
+          eomuk: `<path d="M24 9 Q21 5 25 2 M40 9 Q37 5 41 2" stroke="#f0be73" stroke-width="1.6" fill="none" stroke-linecap="round"/><line x1="25" y1="8" x2="25" y2="33" stroke="#d9a566" stroke-width="2"/><line x1="39" y1="8" x2="39" y2="33" stroke="#d9a566" stroke-width="2"/><path d="M21 13 Q29 15 21 18 Q29 21 21 24 Q29 27 21 29" stroke="#f2cf8d" stroke-width="4.8" fill="none" stroke-linecap="round"/><path d="M35 13 Q43 15 35 18 Q43 21 35 24 Q43 27 35 29" stroke="#e8be74" stroke-width="4.8" fill="none" stroke-linecap="round"/><path d="M16 28 L48 28 L44 43 L20 43 Z" fill="#2c3e55" stroke="#7da3cf" stroke-width="1.5"/>`,
+          price_tag: `<path d="M14 14 L32 10 L44 24 L26 38 L14 26 Z" fill="#e6a756" stroke="#ffe1ad" stroke-width="1.5" transform="rotate(-10 26 24)"/><circle cx="20" cy="20" r="2" fill="#181f2d" transform="rotate(-10 26 24)"/><text x="29" y="28" text-anchor="middle" fill="#181209" font-size="14" font-weight="800">?</text><circle cx="46" cy="31" r="10" fill="#2d6b58" stroke="#6ce0bb" stroke-width="1.6"/><text x="46" y="35" text-anchor="middle" fill="#effcf7" font-size="11" font-weight="700">₩</text>`,
+          restroom: `<rect x="9" y="7" width="46" height="34" rx="6" fill="#1a2436" stroke="#6b84ad" stroke-width="1.6"/><line x1="32" y1="12" x2="32" y2="36" stroke="#475978" stroke-width="1.4"/><circle cx="21" cy="16" r="3.2" fill="#6cc2f0"/><path d="M16.5 21 L25.5 21 L24 36 L18 36 Z" fill="#6cc2f0"/><circle cx="43" cy="16" r="3.2" fill="#f08088"/><path d="M40 21 L46 21 L49 32 L45 32 L45 36 L41 36 L41 32 L37 32 Z" fill="#f08088"/>`,
+          subway: `<line x1="14" y1="40" x2="50" y2="40" stroke="#64748b" stroke-width="2"/><rect x="17" y="7" width="30" height="30" rx="7" fill="#223047" stroke="#7dd9be" stroke-width="1.8"/><rect x="21" y="12" width="22" height="11" rx="3" fill="#74c9e8"/><rect x="17" y="25.5" width="30" height="3.5" fill="#4ec2a0"/><circle cx="23" cy="32.5" r="2.2" fill="#ffe18c"/><circle cx="41" cy="32.5" r="2.2" fill="#ffe18c"/>`,
+          here: `<ellipse cx="32" cy="40" rx="14" ry="4" fill="rgba(78,194,160,0.22)" stroke="#4ec2a0" stroke-width="1.4"/><path d="M32 5 C24.5 5,19 10.5,19 17.5 C19 26.5,32 37.5,32 37.5 C32 37.5,45 26.5,45 17.5 C45 10.5,39.5 5,32 5 Z" fill="#4ec2a0" stroke="#b6f7e3" stroke-width="1.6"/><circle cx="32" cy="17.5" r="5" fill="#122120"/>`,
+          over_there: `<ellipse cx="48" cy="35" rx="9" ry="2.8" fill="rgba(230,167,86,0.22)" stroke="#e6a756"/><path d="M48 15 C44.5 15,42 17.8,42 21 C42 25.5,48 32,48 32 C48 32,54 25.5,54 21 C54 17.8,51.5 15,48 15 Z" fill="#e6a756" stroke="#ffe4b5"/><path d="M11 33 Q24 22 36 18" stroke="#7dd9be" stroke-width="3.2" fill="none" stroke-linecap="round"/><polyline points="29,14 37,17.5 33,25" stroke="#7dd9be" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+          _fallback_box: `<polygon points="32,7 50,15 32,23 14,15" fill="#e6a756" stroke="#ffe1b0" stroke-width="1.3"/><polygon points="14,15 32,23 32,41 14,33" fill="#b87e39" stroke="#f2cc91" stroke-width="1.3"/><polygon points="50,15 32,23 32,41 50,33" fill="#8f5f27" stroke="#f2cc91" stroke-width="1.3"/><line x1="23" y1="11" x2="41" y2="19" stroke="#fff3d6" stroke-width="2" opacity="0.65"/>`
+        };
+
+        function sanitizeSvgMarkup(rawSvg) {
+          return String(rawSvg || '')
+            .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+            .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+            .replace(/javascript:/gi, '');
+        }
+
+        function buildEmbeddedCustomSvg(rawSvg, x, y, w, h) {
+          const clean = sanitizeSvgMarkup(rawSvg);
+          const openTagMatch = clean.match(/<svg([^>]*)>/i);
+          if (!openTagMatch) return null;
+          const attrs = openTagMatch[1] || '';
+          const vbMatch = attrs.match(/viewBox\s*=\s*["']([^"']+)["']/i);
+          let viewBox = vbMatch ? vbMatch[1] : '';
+          if (!viewBox) {
+            const wMatch = attrs.match(/width\s*=\s*["'](\d+(?:\.\d+)?)["']/i);
+            const hMatch = attrs.match(/height\s*=\s*["'](\d+(?:\.\d+)?)["']/i);
+            viewBox = `0 0 ${wMatch ? wMatch[1] : '64'} ${hMatch ? hMatch[1] : '48'}`;
+          }
+          const inner = clean.replace(/^[\s\S]*?<svg[^>]*>/i, '').replace(/<\/svg>[\s\S]*$/i, '');
+          return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+        }
+
+        function resolvePropDictionaryId(prop) {
+          if (!prop) return null;
+          const rawId = String(prop.id || '').toLowerCase().trim();
+          const normId = PROP_ALIASES[rawId] || rawId;
+          if (PROP_SVG_DICTIONARY[normId]) return normId;
+          const h = String(prop.hangul || '');
+          if (h.includes('아메리카노')) return 'iced_americano';
+          if (h.includes('라떼')) return 'hot_latte';
+          if (h.includes('물')) return 'water';
+          if (h.includes('카드')) return 'card';
+          if (h.includes('현금')) return 'cash';
+          if (h.includes('김밥')) return 'kimbap';
+          if (h.includes('라면')) return 'ramyun';
+          if (h.includes('우유')) return 'milk';
+          if (h.includes('봉투')) return 'bag';
+          if (h.includes('떡볶이')) return 'tteokbokki';
+          if (h.includes('어묵') || h.includes('오뎅')) return 'eomuk';
+          if (h.includes('얼마') || h.includes('가격') || h.includes('원')) return 'price_tag';
+          if (h.includes('화장실')) return 'restroom';
+          if (h.includes('지하철') || h.includes('역') || h.includes('호선')) return 'subway';
+          if (h.includes('여기')) return 'here';
+          if (h.includes('저기') || h.includes('거기')) return 'over_there';
+          return null;
+        }
+
+        function getPropArtworkForScene(prop, x, y, w, h) {
+          if (prop && typeof prop.svg === 'string' && /<svg[\s\S]*<\/svg>/i.test(prop.svg)) {
+            const embedded = buildEmbeddedCustomSvg(prop.svg, x, y, w, h);
+            if (embedded) return embedded;
+          }
+          const dictId = resolvePropDictionaryId(prop);
+          const inner = dictId ? PROP_SVG_DICTIONARY[dictId] : PROP_SVG_DICTIONARY._fallback_box;
+          return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 64 48" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+        }
+
+        function getBaristaExpression(emotion) {
+          switch (emotion) {
+            case 'happy':
+              return {
+                brows: 'M379 148 Q386 143 393 148 M407 148 Q414 143 421 148',
+                eyes: '<path d="M380 156 Q386 151 392 156" stroke="#181c26" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M408 156 Q414 151 420 156" stroke="#181c26" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+                mouth: '<path d="M391 171 Q400 180 409 171" stroke="#b95d56" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+                armPose: 'M347 224 Q332 198 352 184'
+              };
+            case 'confused':
+              return {
+                brows: 'M379 146 L393 149 M407 150 L421 144',
+                eyes: '<circle cx="386" cy="156" r="2.7" fill="#181c26"/><circle cx="414" cy="156" r="2.7" fill="#181c26"/>',
+                mouth: '<path d="M394 173 Q400 169 406 174" stroke="#9e5b5b" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+                armPose: 'M453 224 Q472 204 456 184'
+              };
+            case 'asking':
+              return {
+                brows: 'M379 148 Q386 144 393 148 M407 148 Q414 144 421 148',
+                eyes: '<circle cx="386" cy="156" r="2.8" fill="#181c26"/><circle cx="414" cy="156" r="2.8" fill="#181c26"/>',
+                mouth: '<ellipse cx="400" cy="172" rx="4" ry="3" fill="#b95d56"/>',
+                armPose: 'M347 224 Q322 214 316 202'
+              };
+            case 'payment':
+              return {
+                brows: 'M379 148 Q386 145 393 148 M407 148 Q414 145 421 148',
+                eyes: '<circle cx="386" cy="156" r="2.8" fill="#181c26"/><circle cx="414" cy="156" r="2.8" fill="#181c26"/>',
+                mouth: '<path d="M393 171 Q400 176 407 171" stroke="#b95d56" stroke-width="2.3" fill="none" stroke-linecap="round"/>',
+                armPose: 'M453 224 Q474 232 486 244'
+              };
+            default:
+              return {
+                brows: 'M379 147 Q386 144 393 147 M407 147 Q414 144 421 147',
+                eyes: '<circle cx="386" cy="156" r="2.8" fill="#181c26"/><circle cx="414" cy="156" r="2.8" fill="#181c26"/>',
+                mouth: '<path d="M392 170 Q400 177 408 170" stroke="#b95d56" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+                armPose: 'M347 224 Q332 206 340 192'
+              };
+          }
+        }
+
+        function escapeSvgText(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function detectSceneLocation(episode) {
+          const propsText = (episode.sceneProps || []).map((p) => `${p.id} ${p.hangul}`).join(' ');
+          const combined = `${episode.title || ''} ${episode.subtitle || ''} ${propsText}`.toLowerCase();
+          if (/kafe|cafe|커피|카페|바리스타|라떼|아메리카노/.test(combined)) return 'cafe';
+          if (/minimarket|convenience|편의점|mart|삼각김밥|우유|봉투/.test(combined)) return 'minimarket';
+          if (/street|food|pojangmacha|포장마차|분식|떡볶이|어묵|김밥|kedai|warung/.test(combined)) return 'street_food';
+          if (/subway|stasiun|kereta|metro|지하철|역|호선|출구|화장실/.test(combined)) return 'subway';
+          if (episode.day === 1) return 'cafe';
+          if (episode.day === 2) return 'minimarket';
+          if (episode.day === 3) return 'street_food';
+          if (episode.day === 4) return 'subway';
+          return 'seoul_night';
+        }
+
+        function getLocationBackdropAndNpc(location, episode, stepId) {
+          const safeTitle = escapeSvgText(episode.title || '서울 야경');
+          const dayTag = `HARI ${String(episode.day).padStart(2, '0')}`;
+
+          if (location === 'cafe') {
+            const isStep3 = stepId === 3;
+            return {
+              glowColor: '#e6a756', counterTop1: '#3a2c22', counterTop2: '#281e17', counterTrim: '#594333',
+              npcVestColor: '#1f4940', npcVestAccent: '#4ec2a0',
+              npcHat: `<path d="M368 134 C372 115,428 115,432 134 Z" fill="#18222f" stroke="#e6a756" stroke-opacity="0.5"/><path d="M366 134 Q400 140 436 133" stroke="#e6a756" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+              backdrop: `
+                <rect x="34" y="34" width="210" height="210" rx="8" fill="#0d1526" stroke="#29344a" stroke-width="4"/>
+                <rect x="46" y="135" width="38" height="105" fill="#0b111d"/><rect x="92" y="110" width="46" height="130" fill="#0e1627"/><rect x="148" y="145" width="42" height="95" fill="#0b111d"/><rect x="196" y="122" width="38" height="118" fill="#0e1627"/>
+                <rect x="102" y="124" width="60" height="22" rx="4" fill="rgba(78,194,160,0.16)" stroke="#4ec2a0" stroke-width="1.2"/>
+                <text x="132" y="139" text-anchor="middle" fill="#4ec2a0" font-size="11" font-family="Noto Sans KR, sans-serif" font-weight="700">홍대 카페</text>
+                <line x1="139" y1="34" x2="139" y2="244" stroke="#29344a" stroke-width="3"/><line x1="34" y1="148" x2="244" y2="148" stroke="#29344a" stroke-width="3"/>
+                <rect x="530" y="36" width="236" height="156" rx="8" fill="#151b24" stroke="#3b3026" stroke-width="5"/>
+                <text x="648" y="64" text-anchor="middle" fill="#e6a756" font-size="13" font-family="Noto Sans KR, sans-serif" font-weight="700">MENU · 메뉴</text>
+                <text x="556" y="96" fill="#e8e2d5" font-size="13" font-family="Noto Sans KR, sans-serif">아이스 아메리카노</text>
+                <text x="556" y="122" fill="#e8e2d5" font-size="13" font-family="Noto Sans KR, sans-serif">따뜻한 라떼</text>
+                <text x="556" y="148" fill="#4ec2a0" font-size="13" font-family="Noto Sans KR, sans-serif">물 (FREE)</text>
+                <rect x="556" y="162" width="184" height="18" rx="4" fill="rgba(230,167,86,0.12)"/>
+                <text x="648" y="175" text-anchor="middle" fill="#e6a756" font-size="10.5" font-family="Noto Sans KR, sans-serif">카드 전용 · 현금 X</text>
+                <line x1="310" y1="0" x2="310" y2="48" stroke="#374151" stroke-width="2"/><path d="M292 48 L328 48 L334 64 L286 64 Z" fill="#232b38" stroke="#475569"/><circle cx="310" cy="67" r="6" fill="#ffd48a"/>
+                <line x1="485" y1="0" x2="485" y2="42" stroke="#374151" stroke-width="2"/><path d="M467 42 L503 42 L509 58 L461 58 Z" fill="#232b38" stroke="#475569"/><circle cx="485" cy="61" r="6" fill="#ffd48a"/>
+                <rect x="650" y="206" width="110" height="58" rx="6" fill="#232b3a" stroke="#3a475e" stroke-width="1.5"/>
+                <rect x="510" y="210" width="54" height="52" rx="6" fill="#1e2636" stroke="${isStep3 ? '#4ec2a0' : '#3a465c'}" stroke-width="${isStep3 ? '2.2' : '1.4'}"/>
+                <rect x="518" y="217" width="38" height="20" rx="3" fill="#0f2f29" stroke="#4ec2a0" stroke-width="1"/>
+                <text x="537" y="231" text-anchor="middle" fill="#4ec2a0" font-size="9" font-family="Noto Sans KR, sans-serif" font-weight="700">카드 OK</text>
+                <rect x="580" y="238" width="58" height="20" rx="4" fill="#1c1518" stroke="#e07676" stroke-width="1.2"/>
+                <text x="609" y="252" text-anchor="middle" fill="#e07676" font-size="9.5" font-family="Noto Sans KR, sans-serif" font-weight="700">현금 X</text>
+              `
+            };
+          }
+
+          if (location === 'minimarket') {
+            return {
+              glowColor: '#67d4f5', counterTop1: '#2e3b4e', counterTop2: '#1f2836', counterTrim: '#4ec2a0',
+              npcVestColor: '#1f4f6e', npcVestAccent: '#67d4f5',
+              npcHat: `<rect x="374" y="122" width="52" height="11" rx="3" fill="#183b54" stroke="#67d4f5" stroke-width="1.3"/><path d="M370 132 Q400 138 430 132" stroke="#67d4f5" stroke-width="2.5" fill="none"/>`,
+              backdrop: `
+                <rect x="0" y="0" width="800" height="22" fill="#132536"/><rect x="0" y="22" width="800" height="4" fill="#4ec2a0"/><rect x="0" y="26" width="800" height="3" fill="#e6a756"/>
+                <rect x="330" y="4" width="140" height="16" rx="4" fill="#0d1824"/>
+                <text x="400" y="15.5" text-anchor="middle" fill="#4ec2a0" font-size="10.5" font-family="Noto Sans KR, sans-serif" font-weight="700">24시 편의점 · MART</text>
+                <rect x="28" y="46" width="224" height="198" rx="6" fill="#141c2b" stroke="#2c3a52" stroke-width="2.5"/>
+                <line x1="36" y1="104" x2="244" y2="104" stroke="#394a66" stroke-width="3"/><line x1="36" y1="162" x2="244" y2="162" stroke="#394a66" stroke-width="3"/><line x1="36" y1="216" x2="244" y2="216" stroke="#394a66" stroke-width="3"/>
+                <rect x="48" y="68" width="34" height="33" rx="4" fill="#b83b32"/><rect x="90" y="68" width="34" height="33" rx="4" fill="#d4893b"/><rect x="132" y="68" width="34" height="33" rx="4" fill="#b83b32"/><rect x="176" y="72" width="52" height="29" rx="3" fill="#2c6352"/>
+                <polygon points="56,158 72,126 88,158" fill="#1f2938" stroke="#85a1c4"/><polygon points="96,158 112,126 128,158" fill="#1f2938" stroke="#85a1c4"/><rect x="142" y="130" width="40" height="28" rx="4" fill="#8f6742"/><rect x="190" y="130" width="40" height="28" rx="4" fill="#465878"/>
+                <rect x="48" y="176" width="24" height="37" rx="3" fill="#457b9d"/><rect x="80" y="176" width="24" height="37" rx="3" fill="#e6a756" opacity="0.8"/><rect x="114" y="182" width="42" height="31" rx="3" fill="#3b4d6b"/><rect x="166" y="180" width="58" height="33" rx="3" fill="#264b42"/>
+                <rect x="546" y="44" width="224" height="202" rx="8" fill="#0f2336" stroke="#4ea3db" stroke-width="2.5"/>
+                <rect x="556" y="54" width="98" height="182" rx="4" fill="#132d45"/><rect x="662" y="54" width="98" height="182" rx="4" fill="#132d45"/>
+                <line x1="560" y1="112" x2="650" y2="112" stroke="#4f7c9e" stroke-width="2"/><line x1="560" y1="168" x2="650" y2="168" stroke="#4f7c9e" stroke-width="2"/><line x1="666" y1="112" x2="756" y2="112" stroke="#4f7c9e" stroke-width="2"/><line x1="666" y1="168" x2="756" y2="168" stroke="#4f7c9e" stroke-width="2"/>
+                <rect x="572" y="76" width="16" height="32" rx="3" fill="#e6f2fa"/><rect x="596" y="76" width="16" height="32" rx="3" fill="#63b5e8"/><rect x="620" y="76" width="16" height="32" rx="3" fill="#e6f2fa"/>
+                <rect x="572" y="132" width="18" height="32" rx="4" fill="#4ec2a0"/><rect x="600" y="132" width="18" height="32" rx="4" fill="#e6a756"/>
+                <rect x="678" y="76" width="16" height="32" rx="3" fill="#7dd9be"/><rect x="704" y="76" width="16" height="32" rx="3" fill="#f08088"/><rect x="730" y="76" width="16" height="32" rx="3" fill="#7dd9be"/>
+                <rect x="680" y="132" width="20" height="32" rx="3" fill="#f1ede4"/><rect x="712" y="132" width="20" height="32" rx="3" fill="#90d0f5"/>
+                <rect x="492" y="216" width="50" height="44" rx="5" fill="#1f293b" stroke="#4b5e7a"/><rect x="498" y="222" width="38" height="22" rx="2" fill="#0d262b" stroke="#4ec2a0"/>
+                <text x="517" y="236" text-anchor="middle" fill="#4ec2a0" font-size="9" font-weight="700">POS</text>
+              `
+            };
+          }
+
+          if (location === 'street_food') {
+            return {
+              glowColor: '#f08c4b', counterTop1: '#4a3028', counterTop2: '#2d1c17', counterTrim: '#e6a756',
+              npcVestColor: '#7a2f2a', npcVestAccent: '#f2ba6b',
+              npcHat: `<rect x="368" y="128" width="64" height="12" rx="4" fill="#e8dfd1" stroke="#c75346" stroke-width="1.5"/>`,
+              backdrop: `
+                <rect x="38" y="112" width="54" height="152" fill="#111a2e"/><rect x="104" y="88" width="66" height="176" fill="#0e1627"/><rect x="634" y="96" width="58" height="168" fill="#111a2e"/><rect x="704" y="122" width="60" height="142" fill="#0e1627"/>
+                <path d="M0 0 L800 0 L800 54 L0 54 Z" fill="#9c3228"/>
+                <rect x="60" y="0" width="60" height="54" fill="#c94a38"/><rect x="180" y="0" width="60" height="54" fill="#c94a38"/><rect x="300" y="0" width="60" height="54" fill="#c94a38"/><rect x="420" y="0" width="60" height="54" fill="#c94a38"/><rect x="540" y="0" width="60" height="54" fill="#c94a38"/><rect x="660" y="0" width="60" height="54" fill="#c94a38"/>
+                <ellipse cx="140" cy="96" rx="22" ry="26" fill="#e87246" stroke="#ffd28a" stroke-width="1.6"/>
+                <text x="140" y="101" text-anchor="middle" fill="#fff5e4" font-size="13" font-family="Noto Sans KR, sans-serif" font-weight="700">분식</text>
+                <ellipse cx="660" cy="96" rx="22" ry="26" fill="#d95443" stroke="#ffd28a" stroke-width="1.6"/>
+                <text x="660" y="101" text-anchor="middle" fill="#fff5e4" font-size="11.5" font-family="Noto Sans KR, sans-serif" font-weight="700">떡볶이</text>
+                <rect x="518" y="142" width="234" height="52" rx="6" fill="#1b1518" stroke="#e6a756" stroke-width="2"/>
+                <text x="635" y="164" text-anchor="middle" fill="#e6a756" font-size="12" font-family="Noto Sans KR, sans-serif" font-weight="700">${safeTitle}</text>
+                <text x="635" y="183" text-anchor="middle" fill="#f1ede4" font-size="11" font-family="Noto Sans KR, sans-serif">떡볶이 · 어묵 · 김밥</text>
+                <rect x="110" y="220" width="128" height="44" rx="4" fill="#3a4354" stroke="#7687a3" stroke-width="1.5"/>
+                <ellipse cx="174" cy="220" rx="58" ry="6" fill="#d95344" opacity="0.7"/>
+                <path d="M148 208 Q142 194 150 182 M196 206 Q190 192 198 180" stroke="#f5d393" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.55"/>
+              `
+            };
+          }
+
+          if (location === 'subway') {
+            return {
+              glowColor: '#4ec2a0', counterTop1: '#263245', counterTop2: '#171f2e', counterTrim: '#4ec2a0',
+              npcVestColor: '#1e3252', npcVestAccent: '#e6a756',
+              npcHat: `<path d="M368 134 C372 114,428 114,432 134 Z" fill="#182742" stroke="#e6a756" stroke-width="1.4"/><circle cx="400" cy="124" r="3.5" fill="#e6a756"/><path d="M366 134 Q400 140 434 134" stroke="#0f1726" stroke-width="3.5" fill="none"/>`,
+              backdrop: `
+                <line x1="0" y1="86" x2="800" y2="86" stroke="#1e2738" stroke-width="1.5"/><line x1="0" y1="158" x2="800" y2="158" stroke="#1e2738" stroke-width="1.5"/>
+                <rect x="0" y="198" width="800" height="10" fill="#2b8a6d"/>
+                <line x1="120" y1="0" x2="120" y2="30" stroke="#475569" stroke-width="3"/><line x1="250" y1="0" x2="250" y2="30" stroke="#475569" stroke-width="3"/>
+                <rect x="48" y="30" width="236" height="62" rx="6" fill="#131c2b" stroke="#4ec2a0" stroke-width="2"/>
+                <rect x="58" y="42" width="24" height="24" rx="12" fill="#32a885"/><text x="70" y="58.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2</text>
+                <text x="94" y="57" fill="#f1ede4" font-size="13" font-family="Noto Sans KR, sans-serif" font-weight="700">지하철 · 출구 EXIT</text>
+                <text x="94" y="77" fill="#e6a756" font-size="11" font-family="Noto Sans KR, sans-serif">◀ 화장실 · 타는 곳 ▶</text>
+                <rect x="524" y="34" width="242" height="118" rx="8" fill="#141d2e" stroke="#364663" stroke-width="3"/>
+                <rect x="540" y="48" width="210" height="32" rx="16" fill="#1e4d40" stroke="#4ec2a0" stroke-width="1.5"/>
+                <text x="645" y="69" text-anchor="middle" fill="#f1ede4" font-size="13" font-family="Noto Sans KR, sans-serif" font-weight="700">홍대입구역 · 2호선</text>
+                <line x1="556" y1="114" x2="734" y2="114" stroke="#4ec2a0" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="574" cy="114" r="6" fill="#141d2e" stroke="#4ec2a0" stroke-width="2.5"/><circle cx="645" cy="114" r="7.5" fill="#e6a756" stroke="#ffffff" stroke-width="2"/><circle cx="716" cy="114" r="6" fill="#141d2e" stroke="#4ec2a0" stroke-width="2.5"/>
+                <text x="645" y="138" text-anchor="middle" fill="#a2adbf" font-size="10.5">${dayTag} · ${safeTitle}</text>
+                <rect x="56" y="206" width="44" height="58" rx="5" fill="#232f42" stroke="#4b5e7a"/><circle cx="78" cy="224" r="9" fill="#12302c" stroke="#4ec2a0"/>
+                <text x="78" y="227.5" text-anchor="middle" fill="#4ec2a0" font-size="8.5" font-weight="700">T</text>
+                <rect x="108" y="206" width="44" height="58" rx="5" fill="#232f42" stroke="#4b5e7a"/>
+              `
+            };
+          }
+
+          return {
+            glowColor: '#4ec2a0', counterTop1: '#2c3342', counterTop2: '#1d222e', counterTrim: '#465269',
+            npcVestColor: '#26354d', npcVestAccent: '#e6a756', npcHat: '',
+            backdrop: `
+              <rect x="44" y="34" width="210" height="190" rx="8" fill="#0d1526" stroke="#29344a" stroke-width="4"/>
+              <rect x="58" y="128" width="38" height="92" fill="#0b111d"/><rect x="106" y="102" width="46" height="118" fill="#0e1627"/><rect x="164" y="138" width="42" height="82" fill="#0b111d"/>
+              <circle cx="88" cy="172" r="5" fill="#e6a756" opacity="0.5"/><circle cx="192" cy="166" r="5" fill="#4ec2a0" opacity="0.45"/>
+              <rect x="530" y="36" width="236" height="90" rx="8" fill="#151b24" stroke="#3b3026" stroke-width="4"/>
+              <text x="648" y="68" text-anchor="middle" fill="#e6a756" font-size="13" font-weight="700">${dayTag}</text>
+              <text x="648" y="96" text-anchor="middle" fill="#f1ede4" font-size="13" font-family="Noto Sans KR, sans-serif" font-weight="700">${safeTitle}</text>
+            `
+          };
+        }
+
+        function computeDynamicPropLayout(props) {
+          const count = props.length;
+          if (count === 0) return [];
+          const cardW = count >= 5 ? 118 : 130;
+          const cardH = 88;
+          const gap = count >= 5 ? 16 : 26;
+          const totalW = count * cardW + (count - 1) * gap;
+          const startX = (800 - totalW) / 2;
+          const cardY = 276;
+
+          return props.map((prop, idx) => {
+            const x = startX + idx * (cardW + gap);
+            const cx = x + cardW / 2;
+            const cy = cardY + cardH / 2;
+            return {
+              prop, x, y: cardY, w: cardW, h: cardH,
+              hotspot: {
+                left: `${((cx / 800) * 100).toFixed(2)}%`,
+                top: `${((cy / 430) * 100).toFixed(2)}%`,
+                width: `${((cardW / 800) * 100).toFixed(2)}%`,
+                height: `${((cardH / 430) * 100).toFixed(2)}%`
+              }
+            };
+          });
+        }
+
+        function renderDynamicLocationSceneSvg(emotion, episode, location, propLayouts, stepId) {
+          const exp = getBaristaExpression(emotion);
+          const theme = getLocationBackdropAndNpc(location, episode, stepId);
+
+          const propCardsSvg = propLayouts.map((item) => {
+            const iconW = 72;
+            const iconH = 52;
+            const iconX = Math.round(item.x + (item.w - iconW) / 2);
+            const iconY = Math.round(item.y + 7);
+            const artwork = getPropArtworkForScene(item.prop, iconX, iconY, iconW, iconH);
+            return `
+              <g>
+                <rect x="${item.x}" y="${item.y}" width="${item.w}" height="${item.h}" rx="11" fill="#171f2e" stroke="#e6a756" stroke-opacity="0.45" stroke-width="1.4"/>
+                <rect x="${item.x + 6}" y="${item.y + 5}" width="${item.w - 12}" height="55" rx="8" fill="#101622"/>
+                ${artwork}
+                <text x="${item.x + item.w / 2}" y="${item.y + 77}" text-anchor="middle" fill="#f1ede4" font-size="11.5" font-family="Noto Sans KR, sans-serif" font-weight="700">${escapeSvgText(item.prop.hangul)}</text>
+              </g>
+            `;
+          }).join('');
+
+          return `
+            <svg viewBox="0 0 800 430" role="img" aria-label="Ilustrasi adegan ${escapeSvgText(episode.title || 'Seoul')}">
+              <defs>
+                <linearGradient id="wallGradGen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#131926"/><stop offset="100%" stop-color="#0d111a"/>
+                </linearGradient>
+                <radialGradient id="lampGlowGen" cx="50%" cy="20%" r="60%">
+                  <stop offset="0%" stop-color="${theme.glowColor}" stop-opacity="0.24"/><stop offset="100%" stop-color="${theme.glowColor}" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="counterTopGen" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${theme.counterTop1}"/><stop offset="100%" stop-color="${theme.counterTop2}"/>
+                </linearGradient>
+              </defs>
+              <rect width="800" height="430" fill="url(#wallGradGen)"/>
+              <ellipse cx="400" cy="145" rx="260" ry="145" fill="url(#lampGlowGen)"/>
+              ${theme.backdrop}
+              <g id="svg-npc-character">
+                <path d="M342 268 C342 214,358 196,400 196 C442 196,458 214,458 268 Z" fill="#2c3647"/>
+                <path d="M362 204 L438 204 L444 268 L356 268 Z" fill="${theme.npcVestColor}" stroke="${theme.npcVestAccent}" stroke-opacity="0.5"/>
+                <rect x="408" y="228" width="24" height="10" rx="2" fill="#f1ede4" opacity="0.88"/>
+                <rect x="390" y="182" width="20" height="18" rx="6" fill="#f0c7a8"/>
+                <ellipse cx="400" cy="155" rx="32" ry="35" fill="#f5d0b5"/>
+                <path d="M366 148 C366 116,434 114,434 148 C425 133,411 129,396 132 C382 135,372 141,366 148 Z" fill="#1c212c"/>
+                ${theme.npcHat}
+                <path d="${exp.brows}" stroke="#181c26" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                ${exp.eyes}
+                ${exp.mouth}
+                <ellipse cx="378" cy="164" rx="5" ry="2.5" fill="#e68a7c" opacity="0.35"/>
+                <ellipse cx="422" cy="164" rx="5" ry="2.5" fill="#e68a7c" opacity="0.35"/>
+                <path d="${exp.armPose}" stroke="#2c3647" stroke-width="11" stroke-linecap="round" fill="none"/>
+              </g>
+              <rect x="0" y="264" width="800" height="110" fill="url(#counterTopGen)"/>
+              <rect x="0" y="264" width="800" height="3" fill="${theme.counterTrim}"/>
+              <rect x="0" y="374" width="800" height="56" fill="#111620"/>
+              ${propCardsSvg}
+            </svg>
+          `;
+        }
+
+        function getDrillItemSvg(targetItem, episode) {
+          const itemStr = String(targetItem || '');
+          if (episode && Array.isArray(episode.sceneProps)) {
+            const matched = episode.sceneProps.find((p) => p && (p.hangul === itemStr || itemStr.includes(p.hangul) || p.hangul.includes(itemStr)));
+            if (matched) {
+              if (typeof matched.svg === 'string' && /<svg[\s\S]*<\/svg>/i.test(matched.svg)) {
+                const embedded = buildEmbeddedCustomSvg(matched.svg, 0, 0, 52, 44);
+                if (embedded) return embedded;
+              }
+              const dictId = resolvePropDictionaryId(matched);
+              if (dictId && PROP_SVG_DICTIONARY[dictId]) {
+                return `<svg width="52" height="44" viewBox="0 0 64 48" aria-hidden="true">${PROP_SVG_DICTIONARY[dictId]}</svg>`;
+              }
+            }
+          }
+          const dictByKw = resolvePropDictionaryId({ id: '', hangul: itemStr });
+          const inner = dictByKw ? PROP_SVG_DICTIONARY[dictByKw] : PROP_SVG_DICTIONARY._fallback_box;
+          return `<svg width="52" height="44" viewBox="0 0 64 48" aria-hidden="true">${inner}</svg>`;
+        }
+
+        function renderScene(containerEl, overlayEl, episode, step, emotionOverride) {
+          const emotion = emotionOverride || step.npcEmotion || 'welcoming';
+          const props = episode.sceneProps || [];
+          const location = detectSceneLocation(episode);
+          const propLayouts = computeDynamicPropLayout(props);
+
+          containerEl.innerHTML = renderDynamicLocationSceneSvg(emotion, episode, location, propLayouts, step.stepId);
+          overlayEl.innerHTML = '';
+
+          propLayouts.forEach((layout) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'prop-hotspot';
+            btn.dataset.propId = layout.prop.id;
+            btn.style.left = layout.hotspot.left;
+            btn.style.top = layout.hotspot.top;
+            btn.style.width = layout.hotspot.width;
+            btn.style.height = layout.hotspot.height;
+            btn.setAttribute('aria-label', `${layout.prop.hangul} — klik untuk dengar audio Korea`);
+
+            const tag = document.createElement('span');
+            tag.className = 'prop-hotspot__tag';
+            tag.setAttribute('lang', 'ko');
+            tag.textContent = layout.prop.hangul;
+            btn.appendChild(tag);
+            overlayEl.appendChild(btn);
+          });
+        }
+
+        return { renderScene, getDrillItemSvg };
+      })();
+
+      /* =========================================================
+         5. AI BOSS MODULE
+         ========================================================= */
+      const AIBoss = (function () {
+        function buildStrictSystemPrompt(episode, whitelist) {
+          const allowed = whitelist.join(', ');
+          return [
+            `You are roleplaying as a friendly Korean local staff/NPC in Seoul ("${episode.title}").`,
+            `Mission objective for the learner: ${episode.bossMission.objective}`,
+            '',
+            'STRICT RULES (MANDATORY):',
+            '1. Respond ONLY in very simple Korean (Hangul) in "replyHangul". NEVER include English, Indonesian, or romanization in "replyHangul".',
+            `2. VOCABULARY WHITELIST: Restrict your Korean words and grammar strictly to this whitelist: [${allowed}]. You may add minimal polite particles/endings (은/는, 이/가, 으로, 예요/이에요, 안 돼요, 있어요?) only when strictly unavoidable, and keep every reply to 1-2 short beginner sentences.`,
+            '3. Stay true to the episode mission objective.',
+            '4. Set "orderedTargetDrink": true once the learner completes the first key part of the mission.',
+            '5. Set "paidWithCard": true once the learner completes the second/closing part of the mission.',
+            '6. Set "missionComplete": true ONLY when the entire mission objective is fulfilled.',
+            '7. Provide a concise Indonesian translation of your reply in "sosMeaning" (shown ONLY if the learner enables SOS Hint).',
+            '',
+            'Return valid JSON with exact keys:',
+            '{"replyHangul":"string","sosMeaning":"string","orderedTargetDrink":boolean,"paidWithCard":boolean,"missionComplete":boolean}'
+          ].join('\n');
+        }
+
+        function extractJsonPayload(rawText) {
+          if (!rawText) return null;
+          const trimmed = rawText.trim();
+          try { return JSON.parse(trimmed); } catch (_e) {
+            const match = trimmed.match(/\{[\s\S]*\}/);
+            if (match) { try { return JSON.parse(match[0]); } catch (_e2) { return null; } }
+            return null;
+          }
+        }
+
+        function normalizeAiResult(parsed, fallbackRawText, currentState) {
+          if (parsed && typeof parsed.replyHangul === 'string') {
+            const ordered = Boolean(parsed.orderedTargetDrink || currentState.orderedTargetDrink);
+            const paid = Boolean(parsed.paidWithCard || (ordered && currentState.paidWithCard));
+            return {
+              replyHangul: parsed.replyHangul.trim(),
+              sosMeaning: typeof parsed.sosMeaning === 'string' ? parsed.sosMeaning.trim() : '',
+              orderedTargetDrink: ordered,
+              paidWithCard: paid,
+              missionComplete: Boolean(parsed.missionComplete || (ordered && paid))
+            };
+          }
+          const clean = String(fallbackRawText || '').trim() || '네? 다시 말씀해 주세요.';
+          return {
+            replyHangul: clean, sosMeaning: '',
+            orderedTargetDrink: currentState.orderedTargetDrink,
+            paidWithCard: currentState.paidWithCard,
+            missionComplete: false
+          };
+        }
+
+        async function callGemini(apiKey, model, systemPrompt, history, userMessage) {
+          const modelName = (model || 'gemini-2.5-flash').trim();
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+          const contents = history.map((msg) => ({ role: msg.role === 'user' ? 'user' : 'model', parts: [{ text: msg.text }] }));
+          contents.push({ role: 'user', parts: [{ text: userMessage }] });
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              system_instruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: { temperature: 0.35, responseMimeType: 'application/json' }
+            })
+          });
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const msg = errData && errData.error && errData.error.message ? errData.error.message : `HTTP ${response.status}`;
+            throw new Error(`Gemini API error: ${msg}`);
+          }
+          const data = await response.json();
+          return (data && data.candidates && data.candidates[0] && data.candidates[0].content &&
+            data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || '';
+        }
+
+        async function callOpenAI(apiKey, model, systemPrompt, history, userMessage) {
+          const modelName = (model || 'gpt-4o-mini').trim();
+          const messages = [{ role: 'system', content: systemPrompt }];
+          history.forEach((msg) => messages.push({ role: msg.role === 'user' ? 'user' : 'assistant', content: msg.text }));
+          messages.push({ role: 'user', content: userMessage });
+
+          const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey.trim()}` },
+            body: JSON.stringify({ model: modelName, temperature: 0.35, response_format: { type: 'json_object' }, messages })
+          });
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const msg = errData && errData.error && errData.error.message ? errData.error.message : `HTTP ${response.status}`;
+            throw new Error(`OpenAI API error: ${msg}`);
+          }
+          const data = await response.json();
+          return (data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+        }
+
+        function runOfflineDay1Fallback(userMessage, bossState) {
+          const text = userMessage.replace(/\s+/g, ' ').trim();
+          const hasDrink = text.includes('라떼') || text.includes('아메리카노');
+          const hasWater = text.includes('물');
+          const hasCard = text.includes('카드');
+          const hasHere = text.includes('여기요') || text.includes('여기');
+          const hasCash = text.includes('현금');
+          const hasYes = /(^|\s)(네|예)($|\s|[.,!])/.test(text) || text === '네';
+          const hasGreeting = text.includes('안녕');
+
+          let ordered = Boolean(bossState.orderedTargetDrink);
+          const paid = Boolean(bossState.paidWithCard);
+          if (hasDrink) ordered = true;
+
+          if (hasCash && !hasCard) {
+            return {
+              replyHangul: '죄송해요, 현금은 안 돼요. 카드로 하세요?',
+              sosMeaning: 'Maaf, uang tunai tidak bisa. Bayar pakai kartu?',
+              orderedTargetDrink: ordered, paidWithCard: paid, missionComplete: false, awaitingCardConfirm: ordered
+            };
+          }
+          if ((hasCard || hasHere || (hasYes && bossState.awaitingCardConfirm)) && ordered) {
+            return {
+              replyHangul: '네, 감사합니다! 따뜻한 라떼 여기요!',
+              sosMeaning: 'Ya, terima kasih! Ini latte hangatnya!',
+              orderedTargetDrink: true, paidWithCard: true, missionComplete: true, awaitingCardConfirm: false
+            };
+          }
+          if (hasDrink) {
+            return {
+              replyHangul: '네! 카드로 하세요?',
+              sosMeaning: 'Baik! Bayar pakai kartu?',
+              orderedTargetDrink: true, paidWithCard: false, missionComplete: false, awaitingCardConfirm: true
+            };
+          }
+          if (hasCard || hasHere) {
+            return {
+              replyHangul: '네, 카드! 뭐 드릴까요? 따뜻한 라떼?',
+              sosMeaning: 'Ya, kartu! Mau pesan apa? Latte hangat?',
+              orderedTargetDrink: false, paidWithCard: false, missionComplete: false, awaitingCardConfirm: false
+            };
+          }
+          if (hasWater) {
+            return {
+              replyHangul: '네, 물 여기요! 따뜻한 라떼도 드릴까요?',
+              sosMeaning: 'Baik, ini air putihnya! Mau latte hangat juga?',
+              orderedTargetDrink: ordered, paidWithCard: paid, missionComplete: false, awaitingCardConfirm: false
+            };
+          }
+          if (hasGreeting) {
+            return {
+              replyHangul: '어서 오세요! 뭐 드릴까요?',
+              sosMeaning: 'Selamat datang! Mau pesan apa?',
+              orderedTargetDrink: ordered, paidWithCard: paid, missionComplete: false, awaitingCardConfirm: false
+            };
+          }
+          return {
+            replyHangul: ordered ? '카드로 하세요?' : '어서 오세요! 뭐 드릴까요?',
+            sosMeaning: ordered ? 'Bayar pakai kartu?' : 'Selamat datang! Mau pesan apa?',
+            orderedTargetDrink: ordered, paidWithCard: paid, missionComplete: false, awaitingCardConfirm: ordered
+          };
+        }
+
+        function runOfflineGenericFallback(userMessage, bossState, episode) {
+          const text = userMessage.replace(/\s+/g, ' ').trim();
+          const whitelist = episode.allowedVocabWhitelist || [];
+          const customKeywords = (episode.bossMission && episode.bossMission.targetKeywords) || [];
+          const matchedWhitelist = whitelist.some((w) => w && text.includes(w));
+          const matchedKeyword = customKeywords.some((k) => k && text.includes(k));
+          const hasCloseCue = text.includes('카드') || text.includes('여기요') || text.includes('네') || text.includes('감사');
+
+          let step1Done = Boolean(bossState.orderedTargetDrink);
+          const step2Done = Boolean(bossState.paidWithCard);
+
+          if (!step1Done && (matchedKeyword || matchedWhitelist || text.length >= 2)) {
+            step1Done = true;
+            if (hasCloseCue && text.length > 4) {
+              return {
+                replyHangul: '네, 감사합니다! 여기요!',
+                sosMeaning: 'Ya, terima kasih! Ini dia!',
+                orderedTargetDrink: true, paidWithCard: true, missionComplete: true, awaitingCardConfirm: false
+              };
+            }
+            return {
+              replyHangul: '네, 알겠습니다! 더 필요하세요?',
+              sosMeaning: 'Baik, dimengerti! Ada lagi yang diperlukan?',
+              orderedTargetDrink: true, paidWithCard: false, missionComplete: false, awaitingCardConfirm: true
+            };
+          }
+          if (step1Done && (matchedKeyword || matchedWhitelist || hasCloseCue || text.length >= 1)) {
+            return {
+              replyHangul: '네, 감사합니다!',
+              sosMeaning: 'Ya, terima kasih!',
+              orderedTargetDrink: true, paidWithCard: true, missionComplete: true, awaitingCardConfirm: false
+            };
+          }
+          return {
+            replyHangul: episode.bossMission.npcOpening || '어서 오세요!',
+            sosMeaning: episode.bossMission.npcOpeningSos || 'Silakan jawab menggunakan kosakata yang tersedia.',
+            orderedTargetDrink: step1Done, paidWithCard: step2Done, missionComplete: false, awaitingCardConfirm: step1Done
+          };
+        }
+
+        function runOfflineFallback(userMessage, bossState, episode) {
+          if (!episode || episode.day === 1) return runOfflineDay1Fallback(userMessage, bossState);
+          return runOfflineGenericFallback(userMessage, bossState, episode);
+        }
+
+        async function sendBossTurn(params) {
+          const { provider, apiKey, model, episode, whitelist, history, userMessage, bossState } = params;
+          const useCloud = (provider === 'gemini' || provider === 'openai') && apiKey && apiKey.trim().length > 6;
+          if (!useCloud) {
+            return { mode: 'offline', result: runOfflineFallback(userMessage, bossState, episode) };
+          }
+          const systemPrompt = buildStrictSystemPrompt(episode, whitelist);
+          const raw = provider === 'gemini'
+            ? await callGemini(apiKey, model, systemPrompt, history, userMessage)
+            : await callOpenAI(apiKey, model, systemPrompt, history, userMessage);
+          return { mode: provider, result: normalizeAiResult(extractJsonPayload(raw), raw, bossState) };
+        }
+
+        return { sendBossTurn, runOfflineFallback };
+      })();
+
+      /* =========================================================
+         6. MAIN APPLICATION CONTROLLER
+         ========================================================= */
+      let appState = Storage.loadState();
+      Curriculum.applyCustomEpisodes(appState.customEpisodes);
+      let vocabShowMeaning = false;
+
+      const session = {
+        episode: null, stage: 'scene', stepIndex: 0, stepCompleted: false,
+        awardedStepIds: new Set(), inspectedProps: new Set(), sosActive: false,
+        drillIndex: 0, drillPool: [], drillSelectedIndices: [], drillSolved: false, awardedDrillIndices: new Set(),
+        bossHistory: [],
+        bossState: { orderedTargetDrink: false, paidWithCard: false, awaitingCardConfirm: false, missionComplete: false },
+        bossSending: false, awardedBoss: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function announce(text) {
+        const el = $('live-announcer');
+        if (el) el.textContent = text;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function spendImmersionForSos(sosKey) {
+        if (!appState.unlockedSosIds.includes(sosKey)) {
+          appState.unlockedSosIds.push(sosKey);
+          appState.sosUsedCount += 1;
+          appState.immersionScore = Math.max(0, appState.immersionScore - 5);
+          Storage.saveState(appState);
+          updateGlobalHud();
+        }
+      }
+
+      function addImmersionPoints(points) {
+        appState.immersionScore += points;
+        Storage.saveState(appState);
+        updateGlobalHud();
+      }
+
+      function isDayUnlocked(dayNum) {
+        const ep = Curriculum.getEpisodeByDay(dayNum);
+        if (!ep) return false;
+        if (dayNum === 1) return true;
+        return appState.completedDays.includes(dayNum - 1);
+      }
+
+      function getNextPlayableDay() {
+        const sortedDays = Curriculum.CURRICULUM_EPISODES.map((e) => e.day).sort((a, b) => a - b);
+        for (const d of sortedDays) {
+          if (isDayUnlocked(d) && !appState.completedDays.includes(d)) return { day: d, isRepeat: false };
+        }
+        if (appState.completedDays.length > 0) {
+          const lastDone = Math.max.apply(null, appState.completedDays);
+          if (Curriculum.getEpisodeByDay(lastDone)) return { day: lastDone, isRepeat: true };
+        }
+        return { day: 1, isRepeat: false };
+      }
+
+      function updateGlobalHud() {
+        $('immersion-score-display').textContent = String(appState.immersionScore);
+        $('stat-immersion').textContent = String(appState.immersionScore);
+        $('stat-sos-count').textContent = `${appState.sosUsedCount} kali pakai SOS Hint`;
+
+        const doneCount = appState.completedDays.length;
+        $('stat-days-completed').textContent = `${doneCount} / 30`;
+        $('stat-days-bar').style.width = `${Math.min(100, Math.round((doneCount / 30) * 100))}%`;
+
+        const vocabCount = appState.learnedVocab.length;
+        $('stat-vocab-count').textContent = String(vocabCount);
+        $('nav-vocab-count').textContent = String(vocabCount);
+
+        document.querySelectorAll('.speed-btn').forEach((btn) => {
+          const isMatch = Number(btn.dataset.rate) === Number(appState.ttsRate);
+          btn.classList.toggle('is-active', isMatch);
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+
+        const continueBtn = $('continue-episode-btn');
+        const nextInfo = getNextPlayableDay();
+        if (nextInfo.isRepeat) {
+          continueBtn.querySelector('span').textContent = `Ulangi Episode Hari ${nextInfo.day}`;
+        } else if (doneCount >= 1) {
+          continueBtn.querySelector('span').textContent = `Lanjut Episode Hari ${nextInfo.day}`;
+        } else {
+          continueBtn.querySelector('span').textContent = 'Mulai Episode Hari 1';
+        }
+      }
+
+      function switchView(viewName) {
+        const views = { dashboard: $('view-dashboard'), episode: $('view-episode'), vocab: $('view-vocab') };
+        Object.keys(views).forEach((key) => {
+          views[key].hidden = key !== viewName;
+          views[key].classList.toggle('is-active', key === viewName);
+        });
+        document.querySelectorAll('.nav-pill').forEach((pill) => {
+          const active = pill.dataset.nav === viewName;
+          pill.classList.toggle('is-active', active);
+          if (active) pill.setAttribute('aria-current', 'page');
+          else pill.removeAttribute('aria-current');
+        });
+        if (viewName === 'dashboard') {
+          Speech.stop(); renderDashboardMap(); updateGlobalHud();
+        } else if (viewName === 'vocab') {
+          Speech.stop(); renderVocabBank();
+        }
+      }
+
+      function createDayTileButton(dayNumber) {
+        const info = Curriculum.getDayCardData(dayNumber);
+        const completed = appState.completedDays.includes(dayNumber);
+        const unlocked = isDayUnlocked(dayNumber);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-tile ${completed ? 'day-tile--done' : unlocked ? 'day-tile--open' : 'day-tile--locked'}`;
+        const statusLabel = completed ? 'Selesai' : unlocked ? 'Terbuka' : 'Terkunci';
+        btn.setAttribute('aria-label', `Hari ${dayNumber}: ${info.title} (${statusLabel})`);
+
+        const top = document.createElement('div');
+        top.className = 'day-tile__top';
+        top.innerHTML = `<span>HARI ${String(dayNumber).padStart(2, '0')}</span><span>${completed ? '✓ Selesai' : unlocked ? '▶ Main' : '🔒'}</span>`;
+
+        const title = document.createElement('div');
+        title.className = 'day-tile__title';
+        title.textContent = info.title;
+
+        const sub = document.createElement('div');
+        sub.className = 'day-tile__sub';
+        sub.textContent = info.subtitle;
+
+        btn.appendChild(top); btn.appendChild(title); btn.appendChild(sub);
+
+        btn.addEventListener('click', () => {
+          const notice = $('dashboard-notice');
+          notice.className = 'inline-toast';
+          if (unlocked && info.hasContent) {
+            notice.hidden = true;
+            startEpisode(dayNumber);
+          } else if (!info.hasContent) {
+            notice.textContent = `Hari ${dayNumber} (${info.title}) belum memiliki konten episode. Klik tombol "+ Import JSON" di atas untuk menambahkan JSON episode Hari ${dayNumber}.`;
+            notice.hidden = false;
+            announce(notice.textContent);
+          } else {
+            notice.textContent = `Selesaikan Hari ${dayNumber - 1} terlebih dahulu untuk membuka Hari ${dayNumber}.`;
+            notice.hidden = false;
+            announce(notice.textContent);
+          }
+        });
+        return btn;
+      }
+
+      function renderDashboardMap() {
+        const container = $('weeks-container');
+        container.innerHTML = '';
+
+        Curriculum.WEEKLY_ARCS.forEach((arc) => {
+          const startDay = (arc.week - 1) * 7 + 1;
+          const endDay = arc.week === 4 ? 30 : arc.week * 7;
+
+          const card = document.createElement('article');
+          card.className = 'week-card';
+          const head = document.createElement('div');
+          head.className = 'week-card__head';
+          head.innerHTML = `<h3 class="week-card__title">${arc.title}</h3><span class="week-card__theme">${arc.theme}</span>`;
+          card.appendChild(head);
+
+          const row = document.createElement('div');
+          row.className = 'days-row';
+          for (let d = startDay; d <= endDay; d++) row.appendChild(createDayTileButton(d));
+          card.appendChild(row);
+          container.appendChild(card);
+        });
+
+        const extraDays = Curriculum.getExtraDaysAbove30();
+        if (extraDays.length > 0) {
+          const extraCard = document.createElement('article');
+          extraCard.className = 'week-card';
+          const head = document.createElement('div');
+          head.className = 'week-card__head';
+          head.innerHTML = `<h3 class="week-card__title">Episode Tambahan (Import JSON)</h3><span class="week-card__theme">Episode lanjutan di atas Hari 30</span>`;
+          extraCard.appendChild(head);
+          const row = document.createElement('div');
+          row.className = 'days-row';
+          extraDays.forEach((ep) => row.appendChild(createDayTileButton(ep.day)));
+          extraCard.appendChild(row);
+          container.appendChild(extraCard);
+        }
+      }
+
+      function startEpisode(dayNum) {
+        const ep = Curriculum.getEpisodeByDay(dayNum);
+        if (!ep) return;
+        Speech.stop();
+
+        session.episode = ep; session.stage = 'scene'; session.stepIndex = 0; session.stepCompleted = false;
+        session.awardedStepIds = new Set(); session.inspectedProps = new Set(); session.sosActive = false;
+        session.drillIndex = 0; session.drillSolved = false; session.awardedDrillIndices = new Set();
+        session.bossHistory = [];
+        session.bossState = { orderedTargetDrink: false, paidWithCard: false, awaitingCardConfirm: false, missionComplete: false };
+        session.bossSending = false; session.awardedBoss = false;
+
+        $('episode-day-badge').textContent = `HARI ${String(ep.day).padStart(2, '0')}`;
+        $('episode-title').textContent = ep.title;
+        $('npc-name-label').textContent = ep.npcName || (ep.day === 1 ? 'Barista Hongdae' : 'Staf Lokal Seoul');
+        $('npc-avatar-badge').textContent = ep.npcBadge || (ep.day === 1 ? '바리스타' : '직원');
+        syncSosButtonUi();
+
+        switchView('episode');
+        setEpisodeStage('scene');
+        renderCurrentSceneStep();
+      }
+
+      function syncSosButtonUi() {
+        $('sos-toggle-btn').setAttribute('aria-pressed', session.sosActive ? 'true' : 'false');
+      }
+
+      function setEpisodeStage(stageName) {
+        session.stage = stageName;
+        $('stage-scene').hidden = stageName !== 'scene';
+        $('stage-drill').hidden = stageName !== 'drill';
+        $('stage-boss').hidden = stageName !== 'boss';
+
+        const order = ['scene', 'drill', 'boss'];
+        const currentIdx = order.indexOf(stageName);
+        document.querySelectorAll('.stage-step').forEach((el) => {
+          const idx = order.indexOf(el.dataset.stageIndicator);
+          el.classList.toggle('is-active', idx === currentIdx);
+          el.classList.toggle('is-done', idx < currentIdx);
+        });
+      }
+
+      function getMoodLabel(emotion) {
+        const map = {
+          welcoming: 'Ramah · Menyambut Anda', asking: 'Bertanya · Menawarkan pilihan',
+          payment: 'Menunggu pembayaran', happy: 'Senang · Mengerti maksud Anda', confused: 'Bingung · Coba respons lain'
+        };
+        return map[emotion] || 'Siap melayani';
+      }
+
+      function bindSceneHotspots(ep) {
+        $('scene-props-overlay').querySelectorAll('.prop-hotspot').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const prop = ep.sceneProps.find((p) => p.id === btn.dataset.propId);
+            if (prop) inspectSceneProp(prop);
+          });
+        });
+      }
+
+      function renderCurrentSceneStep(emotionOverride) {
+        const ep = session.episode;
+        const step = ep.steps[session.stepIndex];
+
+        $('scene-step-counter').textContent = `Adegan ${session.stepIndex + 1} dari ${ep.steps.length}`;
+        $('npc-mood-label').textContent = getMoodLabel(emotionOverride || step.npcEmotion);
+
+        Scene.renderScene($('scene-svg-mount'), $('scene-props-overlay'), ep, step, emotionOverride);
+        bindSceneHotspots(ep);
+
+        const chipList = $('props-chip-list');
+        chipList.innerHTML = '';
+        ep.sceneProps.forEach((prop) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `prop-chip${session.inspectedProps.has(prop.id) ? ' is-seen' : ''}`;
+          chip.setAttribute('lang', 'ko');
+          chip.textContent = prop.hangul;
+          chip.addEventListener('click', () => inspectSceneProp(prop));
+          chipList.appendChild(chip);
+        });
+
+        $('npc-dialogue-hangul').textContent = step.npcHangul;
+        const sosEl = $('npc-dialogue-sos');
+        sosEl.textContent = `SOS: ${step.sosTranslation || '(Belum ada terjemahan SOS)'}`;
+        sosEl.hidden = !session.sosActive;
+        $('visual-cue-text').textContent = step.visualCue || '';
+
+        $('prop-inspected-toast').hidden = true;
+        $('prop-inspected-toast').innerHTML = '';
+        if (!session.stepCompleted) {
+          $('npc-feedback-box').hidden = true;
+          $('scene-next-wrap').hidden = true;
+        }
+
+        renderSceneChoices(step);
+        if (appState.autoPlayAudio && !emotionOverride) {
+          Speech.speakAsync(step.npcHangul, appState.ttsRate, { interrupt: false });
+        }
+      }
+
+      function inspectSceneProp(prop) {
+        session.inspectedProps.add(prop.id);
+        Speech.speak(prop.hangul, appState.ttsRate);
+
+        $('scene-props-overlay').querySelectorAll('.prop-hotspot').forEach((el) => {
+          el.classList.toggle('is-active', el.dataset.propId === prop.id);
+        });
+
+        const toast = $('prop-inspected-toast');
+        toast.innerHTML = '';
+        const ko = document.createElement('span');
+        ko.className = 'prop-inspected-toast__ko';
+        ko.setAttribute('lang', 'ko');
+        ko.textContent = prop.hangul;
+        toast.appendChild(ko);
+
+        if (session.sosActive && prop.hint) {
+          const sos = document.createElement('span');
+          sos.className = 'prop-inspected-toast__sos';
+          sos.textContent = prop.hint;
+          toast.appendChild(sos);
+        }
+        toast.hidden = false;
+
+        $('props-chip-list').querySelectorAll('.prop-chip').forEach((chip) => {
+          if (chip.textContent === prop.hangul) chip.classList.add('is-seen');
+        });
+      }
+
+      function renderSceneChoices(step) {
+        const list = $('choices-list');
+        list.innerHTML = '';
+        step.choices.forEach((choice) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.disabled = session.stepCompleted;
+
+          const top = document.createElement('div');
+          top.className = 'choice-btn__top';
+          const ko = document.createElement('span');
+          ko.className = 'choice-btn__ko';
+          ko.setAttribute('lang', 'ko');
+          ko.textContent = choice.hangul;
+
+          const speakerTag = document.createElement('span');
+          speakerTag.className = 'badge badge--slate';
+          speakerTag.textContent = '🔊 Pilih';
+          top.appendChild(ko); top.appendChild(speakerTag);
+          btn.appendChild(top);
+
+          if (session.sosActive && choice.sosTranslation) {
+            const sos = document.createElement('span');
+            sos.className = 'choice-btn__sos';
+            sos.textContent = choice.sosTranslation;
+            btn.appendChild(sos);
+          }
+          btn.addEventListener('click', () => handleSceneChoice(step, choice, btn));
+          list.appendChild(btn);
+        });
+      }
+
+      async function handleSceneChoice(step, choice, btnEl) {
+        const choiceBtns = $('choices-list').querySelectorAll('.choice-btn');
+        choiceBtns.forEach((b) => { b.disabled = true; });
+
+        const seqToken = Speech.getToken();
+        await Speech.speakAsync(choice.hangul, appState.ttsRate, { interrupt: false });
+        const stillActive = await Speech.delay(400, seqToken);
+        if (!stillActive) return;
+
+        const feedbackBox = $('npc-feedback-box');
+        const feedbackBadge = $('feedback-badge');
+        const feedbackHangul = $('feedback-hangul');
+        const feedbackSos = $('feedback-sos');
+
+        feedbackBox.hidden = false;
+        feedbackHangul.textContent = choice.npcReactionHangul;
+        feedbackHangul.dataset.lastReaction = choice.npcReactionHangul;
+
+        const sosTranslation = choice.npcReactionSos || '';
+        if (session.sosActive && sosTranslation) {
+          feedbackSos.textContent = `SOS: ${sosTranslation}`;
+          feedbackSos.hidden = false;
+        } else {
+          feedbackSos.hidden = true;
+        }
+
+        if (choice.isCorrect) {
+          session.stepCompleted = true;
+          btnEl.classList.add('is-correct');
+          feedbackBox.className = 'feedback-box feedback-box--ok';
+          feedbackBadge.className = 'badge badge--jade';
+          feedbackBadge.textContent = '✓ Dipahami';
+
+          Scene.renderScene($('scene-svg-mount'), $('scene-props-overlay'), session.episode, step, 'happy');
+          bindSceneHotspots(session.episode);
+          $('npc-mood-label').textContent = getMoodLabel('happy');
+
+          if (!session.awardedStepIds.has(step.stepId)) {
+            session.awardedStepIds.add(step.stepId);
+            addImmersionPoints(10);
+          }
+
+          const isLastStep = session.stepIndex >= session.episode.steps.length - 1;
+          $('scene-next-label').textContent = isLastStep ? 'Lanjut ke Tahap 3: Kunci Pola' : 'Lanjut ke Adegan Berikutnya';
+          $('scene-next-wrap').hidden = false;
+        } else {
+          choiceBtns.forEach((b) => { b.disabled = false; });
+          btnEl.classList.add('is-wrong');
+          feedbackBox.className = 'feedback-box feedback-box--retry';
+          feedbackBadge.className = 'badge badge--coral';
+          feedbackBadge.textContent = '💬 Salah Paham';
+
+          Scene.renderScene($('scene-svg-mount'), $('scene-props-overlay'), session.episode, step, 'confused');
+          bindSceneHotspots(session.episode);
+          $('npc-mood-label').textContent = getMoodLabel('confused');
+        }
+
+        Speech.speakAsync(choice.npcReactionHangul, appState.ttsRate, { interrupt: false });
+      }
+
+      // STAGE 3: PATTERN LOCK-IN
+      function startStage3Drills() {
+        setEpisodeStage('drill');
+        session.drillIndex = 0;
+        loadCurrentDrill();
+      }
+
+      function loadCurrentDrill() {
+        const drills = session.episode.patternDrills;
+        const drill = drills[session.drillIndex];
+        session.drillSolved = false;
+        session.drillSelectedIndices = [];
+        session.drillPool = shuffleArray(drill.blocks);
+
+        if (session.drillPool.join(' ') === drill.answer && drill.blocks.length > 1) {
+          session.drillPool.push(session.drillPool.shift());
+        }
+
+        $('drill-progress-label').textContent = `Latihan ${session.drillIndex + 1} / ${drills.length}`;
+        $('drill-target-icon').innerHTML = Scene.getDrillItemSvg(drill.targetItem, session.episode);
+        $('drill-target-label').textContent = drill.targetItem;
+
+        const sosHint = $('drill-sos-hint');
+        sosHint.textContent = `SOS: ${drill.hint || ''}`;
+        sosHint.hidden = !session.sosActive || !drill.hint;
+
+        $('drill-feedback').hidden = true;
+        $('drill-next-btn').hidden = true;
+        $('drill-check-btn').disabled = true;
+        renderDrillBlocks();
+
+        if (appState.autoPlayAudio) {
+          Speech.speakAsync(drill.targetItem, appState.ttsRate, { interrupt: false });
+        }
+      }
+
+      function renderDrillBlocks() {
+        const slotsEl = $('drill-assembled-slots');
+        const poolEl = $('drill-blocks-pool');
+
+        slotsEl.innerHTML = '';
+        if (session.drillSelectedIndices.length === 0) {
+          const placeholder = document.createElement('span');
+          placeholder.className = 'drill-placeholder';
+          placeholder.textContent = 'Ketuk blok Hangul di bawah untuk menyusun kalimat...';
+          slotsEl.appendChild(placeholder);
+        } else {
+          session.drillSelectedIndices.forEach((poolIdx, slotPos) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'word-block word-block--placed';
+            btn.setAttribute('lang', 'ko');
+            btn.disabled = session.drillSolved;
+            btn.textContent = session.drillPool[poolIdx];
+            btn.addEventListener('click', () => {
+              if (session.drillSolved) return;
+              session.drillSelectedIndices.splice(slotPos, 1);
+              renderDrillBlocks();
+            });
+            slotsEl.appendChild(btn);
+          });
+        }
+
+        poolEl.innerHTML = '';
+        session.drillPool.forEach((word, poolIdx) => {
+          const used = session.drillSelectedIndices.includes(poolIdx);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'word-block';
+          btn.setAttribute('lang', 'ko');
+          btn.disabled = used || session.drillSolved;
+          btn.textContent = word;
+          btn.addEventListener('click', () => {
+            Speech.speak(word, appState.ttsRate);
+            if (!session.drillSelectedIndices.includes(poolIdx) && !session.drillSolved) {
+              session.drillSelectedIndices.push(poolIdx);
+              renderDrillBlocks();
+            }
+          });
+          poolEl.appendChild(btn);
+        });
+
+        $('drill-check-btn').disabled = session.drillSelectedIndices.length === 0 || session.drillSolved;
+      }
+
+      function checkCurrentDrill() {
+        const drill = session.episode.patternDrills[session.drillIndex];
+        const assembled = session.drillSelectedIndices.map((i) => session.drillPool[i]).join(' ').trim();
+        const feedback = $('drill-feedback');
+        feedback.hidden = false;
+
+        if (assembled === drill.answer) {
+          session.drillSolved = true;
+          feedback.className = 'drill-feedback drill-feedback--ok';
+          feedback.innerHTML = `✓ <strong lang="ko">${drill.answer}</strong> — Pola terkunci!`;
+          Speech.speakAsync(drill.answer, appState.ttsRate, { interrupt: false });
+
+          if (!session.awardedDrillIndices.has(session.drillIndex)) {
+            session.awardedDrillIndices.add(session.drillIndex);
+            addImmersionPoints(10);
+          }
+
+          const isLast = session.drillIndex >= session.episode.patternDrills.length - 1;
+          const nextBtn = $('drill-next-btn');
+          nextBtn.textContent = isLast ? 'Lanjut ke Tahap 4: Boss Roleplay →' : 'Lanjut Latihan →';
+          nextBtn.hidden = false;
+          renderDrillBlocks();
+        } else {
+          feedback.className = 'drill-feedback drill-feedback--err';
+          feedback.textContent = `Susunan "${assembled}" belum sesuai pola target. Coba susun ulang!`;
+        }
+      }
+
+      // STAGE 4: BOSS FIGHT
+      function startStage4Boss() {
+        setEpisodeStage('boss');
+        resetBossConversation();
+      }
+
+      function renderBossStaticUiForEpisode(ep) {
+        const checklistEl = $('boss-checklist');
+        if (ep.day === 1) {
+          $('boss-mission-title').textContent = 'Misi Kasir Kafe Hongdae';
+          $('boss-npc-name').textContent = 'Barista Hongdae';
+          $('boss-npc-badge').textContent = '바리스타';
+          $('boss-victory-title').textContent = 'Selamat! Transaksi di Kafe Hongdae Berhasil';
+          $('boss-victory-desc').textContent = 'Anda telah menyelesaikan seluruh 4 tahap Hari 1. Kosakata & pola kalimat telah ditambahkan ke Bank Frasa.';
+          checklistEl.innerHTML = `
+            <div class="mission-check" id="check-drink"><span class="mission-check__mark" aria-hidden="true">○</span><span>Pesan <strong lang="ko">따뜻한 라떼</strong></span></div>
+            <div class="mission-check" id="check-payment"><span class="mission-check__mark" aria-hidden="true">○</span><span>Bayar pakai <strong lang="ko">카드</strong></span></div>
+          `;
+        } else {
+          $('boss-mission-title').textContent = `Misi Roleplay · ${ep.title}`;
+          $('boss-npc-name').textContent = ep.npcName || 'Staf Lokal Seoul';
+          $('boss-npc-badge').textContent = ep.npcBadge || '직원';
+          $('boss-victory-title').textContent = `Selamat! Misi Hari ${ep.day} Berhasil`;
+          $('boss-victory-desc').textContent = `Anda telah menyelesaikan seluruh 4 tahap Hari ${ep.day}. Kosakata & pola kalimat telah ditambahkan ke Bank Frasa.`;
+          checklistEl.innerHTML = `
+            <div class="mission-check" id="check-drink"><span class="mission-check__mark" aria-hidden="true">○</span><span>Sampaikan maksud/pesanan</span></div>
+            <div class="mission-check" id="check-payment"><span class="mission-check__mark" aria-hidden="true">○</span><span>Selesaikan percakapan</span></div>
+          `;
+        }
+        $('boss-whitelist-title').textContent = `Kosakata Terkunci (Whitelist Hari ${ep.day})`;
+        $('finish-episode-btn').textContent = `Selesaikan Hari ${ep.day} & Kembali ke Peta →`;
+      }
+
+      function resetBossConversation() {
+        Speech.stop();
+        const ep = session.episode;
+        renderBossStaticUiForEpisode(ep);
+
+        session.bossHistory = [{
+          role: 'npc', text: ep.bossMission.npcOpening,
+          sos: ep.bossMission.npcOpeningSos || (ep.day === 1 ? 'Selamat datang! Mau pesan apa?' : 'Mulai percakapan sesuai misi Anda.')
+        }];
+        session.bossState = { orderedTargetDrink: false, paidWithCard: false, awaitingCardConfirm: false, missionComplete: false };
+        session.bossSending = false;
+
+        $('boss-objective-text').textContent = ep.bossMission.objective;
+        $('boss-victory-banner').hidden = true;
+        $('boss-chat-input').disabled = false;
+        $('boss-send-btn').disabled = false;
+        $('boss-npc-status').textContent = 'Menunggu pesanan Anda...';
+
+        updateBossModeUi();
+        updateBossChecklistUi();
+        renderBossWhitelist();
+        renderBossMessages();
+
+        if (appState.autoPlayAudio) {
+          Speech.speakAsync(ep.bossMission.npcOpening, appState.ttsRate, { interrupt: false });
+        }
+      }
+
+      function updateBossModeUi() {
+        const hasKey = (appState.aiProvider === 'gemini' || appState.aiProvider === 'openai') && appState.apiKey && appState.apiKey.trim().length > 6;
+        const badge = $('boss-mode-badge');
+        const tag = $('boss-engine-tag');
+        if (hasKey && appState.aiProvider === 'gemini') {
+          badge.textContent = 'Gemini AI Aktif'; badge.className = 'badge badge--jade';
+          tag.textContent = `Gemini (${appState.aiModel || 'gemini-2.5-flash'})`;
+        } else if (hasKey && appState.aiProvider === 'openai') {
+          badge.textContent = 'OpenAI Aktif'; badge.className = 'badge badge--jade';
+          tag.textContent = `OpenAI (${appState.aiModel || 'gpt-4o-mini'})`;
+        } else {
+          badge.textContent = 'Mode Simulasi Offline'; badge.className = 'badge badge--slate';
+          tag.textContent = 'Offline Smart NPC';
+        }
+      }
+
+      function updateBossChecklistUi() {
+        const drinkEl = $('check-drink');
+        const payEl = $('check-payment');
+        if (drinkEl) {
+          drinkEl.classList.toggle('is-complete', session.bossState.orderedTargetDrink);
+          drinkEl.querySelector('.mission-check__mark').textContent = session.bossState.orderedTargetDrink ? '✓' : '○';
+        }
+        if (payEl) {
+          payEl.classList.toggle('is-complete', session.bossState.paidWithCard);
+          payEl.querySelector('.mission-check__mark').textContent = session.bossState.paidWithCard ? '✓' : '○';
+        }
+      }
+
+      function renderBossWhitelist() {
+        const whitelist = Curriculum.getCumulativeWhitelist(session.episode.day);
+        const listEl = $('boss-whitelist-chips');
+        listEl.innerHTML = '';
+        whitelist.forEach((word) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'whitelist-chip'; btn.setAttribute('lang', 'ko'); btn.textContent = word;
+          btn.addEventListener('click', () => Speech.speak(word, appState.ttsRate));
+          listEl.appendChild(btn);
+        });
+
+        const quickWords = session.episode.day === 1
+          ? ['안녕하세요', '따뜻한', '라떼', '주세요', '네', '카드', '여기요', '감사합니다']
+          : (session.episode.allowedVocabWhitelist && session.episode.allowedVocabWhitelist.length > 0
+              ? session.episode.allowedVocabWhitelist.slice(0, 8) : whitelist.slice(0, 8));
+
+        const quickEl = $('boss-quick-chips');
+        quickEl.innerHTML = '';
+        quickWords.forEach((word) => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'quick-chip'; btn.setAttribute('lang', 'ko'); btn.textContent = word;
+          btn.addEventListener('click', () => {
+            Speech.speak(word, appState.ttsRate);
+            const input = $('boss-chat-input');
+            if (input.disabled) return;
+            const cur = input.value.trim();
+            input.value = cur ? `${cur} ${word}` : word;
+            input.focus();
+          });
+          quickEl.appendChild(btn);
+        });
+      }
+
+      function renderBossMessages() {
+        const box = $('boss-messages');
+        box.innerHTML = '';
+        session.bossHistory.forEach((msg) => {
+          const bubble = document.createElement('div');
+          bubble.className = `chat-msg ${msg.role === 'user' ? 'chat-msg--user' : 'chat-msg--npc'}`;
+
+          const row = document.createElement('div');
+          row.className = 'chat-msg__row';
+          const ko = document.createElement('span');
+          ko.className = 'chat-msg__ko'; ko.setAttribute('lang', 'ko'); ko.textContent = msg.text;
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button'; speakBtn.className = 'chat-msg__speak';
+          speakBtn.setAttribute('aria-label', 'Putar audio pesan'); speakBtn.textContent = '🔊';
+          speakBtn.addEventListener('click', () => Speech.speak(msg.text, appState.ttsRate));
+
+          row.appendChild(ko); row.appendChild(speakBtn);
+          bubble.appendChild(row);
+
+          if (msg.role === 'npc' && session.sosActive && msg.sos) {
+            const sos = document.createElement('div');
+            sos.className = 'chat-msg__sos'; sos.textContent = `SOS: ${msg.sos}`;
+            bubble.appendChild(sos);
+          }
+          box.appendChild(bubble);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function applyBossTurnOutcome(result, isFallback, errMessage) {
+        session.bossState.orderedTargetDrink = result.orderedTargetDrink;
+        session.bossState.paidWithCard = result.paidWithCard;
+        session.bossState.awaitingCardConfirm = Boolean(result.awaitingCardConfirm);
+        session.bossState.missionComplete = result.missionComplete;
+
+        const sosText = isFallback
+          ? `${result.sosMeaning || ''} (Fallback offline karena API gagal: ${errMessage})`
+          : result.sosMeaning;
+
+        session.bossHistory.push({ role: 'npc', text: result.replyHangul, sos: sosText });
+        updateBossChecklistUi();
+        renderBossMessages();
+
+        if (appState.autoPlayAudio) {
+          Speech.speakAsync(result.replyHangul, appState.ttsRate, { interrupt: false });
+        }
+
+        if (result.missionComplete) {
+          $('boss-npc-status').textContent = 'Pesanan selesai!';
+          $('boss-victory-banner').hidden = false;
+          $('boss-chat-input').disabled = true;
+          $('boss-send-btn').disabled = true;
+          if (!session.awardedBoss) { session.awardedBoss = true; addImmersionPoints(25); }
+        } else if (isFallback) {
+          $('boss-npc-status').textContent = 'API gagal — beralih ke simulasi offline';
+        } else {
+          $('boss-npc-status').textContent = 'Menunggu balasan Anda...';
+        }
+      }
+
+      async function handleBossSubmit(userText) {
+        const clean = userText.trim();
+        if (!clean || session.bossSending || session.bossState.missionComplete) return;
+
+        session.bossSending = true;
+        $('boss-send-btn').disabled = true;
+        $('boss-npc-status').textContent = 'Lawannya sedang mendengarkan...';
+
+        const priorHistory = session.bossHistory.slice();
+        session.bossHistory.push({ role: 'user', text: clean });
+        renderBossMessages();
+
+        const seqToken = Speech.getToken();
+        const userSpeechPromise = Speech.speakAsync(clean, appState.ttsRate, { interrupt: false });
+        const whitelist = Curriculum.getCumulativeWhitelist(session.episode.day);
+
+        const turnPromise = AIBoss.sendBossTurn({
+          provider: appState.aiProvider, apiKey: appState.apiKey, model: appState.aiModel,
+          episode: session.episode, whitelist, history: priorHistory, userMessage: clean, bossState: session.bossState
+        }).then((res) => ({ ok: true, response: res }), (err) => ({ ok: false, err }));
+
+        try {
+          const [, turnOutcome] = await Promise.all([userSpeechPromise, turnPromise]);
+          const stillActive = await Speech.delay(400, seqToken);
+          if (!stillActive) return;
+
+          if (turnOutcome.ok) applyBossTurnOutcome(turnOutcome.response.result, false, '');
+          else applyBossTurnOutcome(AIBoss.runOfflineFallback(clean, session.bossState, session.episode), true, turnOutcome.err.message);
+        } finally {
+          session.bossSending = false;
+          if (!session.bossState.missionComplete) {
+            $('boss-send-btn').disabled = false;
+            $('boss-chat-input').focus();
+          }
+        }
+      }
+
+      function completeCurrentEpisode() {
+        const ep = session.episode;
+        if (!ep) return;
+        if (!appState.completedDays.includes(ep.day)) {
+          appState.completedDays.push(ep.day);
+          appState.completedDays.sort((a, b) => a - b);
+        }
+        (ep.coreChunks || []).forEach((chunk) => { if (!appState.learnedChunks.includes(chunk)) appState.learnedChunks.push(chunk); });
+        (ep.allowedVocabWhitelist || []).forEach((word) => { if (!appState.learnedVocab.includes(word)) appState.learnedVocab.push(word); });
+
+        Storage.saveState(appState);
+        switchView('dashboard');
+        const notice = $('dashboard-notice');
+        notice.className = 'inline-toast inline-toast--jade';
+        notice.textContent = `Hari ${ep.day} (${ep.title}) selesai! ${(ep.allowedVocabWhitelist || []).length} kosakata baru disimpan ke Bank Frasa.`;
+        notice.hidden = false;
+        announce(notice.textContent);
+      }
+
+      // VOCAB BANK
+      function renderVocabBank() {
+        const container = $('vocab-bank-content');
+        container.innerHTML = '';
+        const chunks = appState.learnedChunks;
+        const words = appState.learnedVocab;
+
+        if (chunks.length === 0 && words.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'vocab-group';
+          empty.innerHTML = `<h2 class="vocab-group__title">Bank Frasa Masih Kosong</h2><p class="section-subtitle">Selesaikan Episode Hari 1 untuk mengarsipkan pola kalimat inti dan kosakata ke Bank Frasa Anda.</p>`;
+          container.appendChild(empty);
+          return;
+        }
+
+        if (chunks.length > 0) {
+          const chunkGroup = document.createElement('div');
+          chunkGroup.className = 'vocab-group';
+          chunkGroup.innerHTML = `<h2 class="vocab-group__title">Pola Kalimat Inti (Core Chunks)</h2>`;
+          const grid = document.createElement('div');
+          grid.className = 'chunks-grid';
+          chunks.forEach((chunkText) => {
+            const koOnly = chunkText.split('(')[0].replace(/~/g, '').trim();
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'vocab-card';
+            btn.innerHTML = `<span class="vocab-card__ko" lang="ko">${koOnly}</span>${vocabShowMeaning ? `<span class="vocab-card__meta">${chunkText}</span>` : '<span class="vocab-card__meta">Klik untuk dengar audio</span>'}`;
+            btn.addEventListener('click', () => Speech.speak(koOnly, appState.ttsRate));
+            grid.appendChild(btn);
+          });
+          chunkGroup.appendChild(grid);
+          container.appendChild(chunkGroup);
+        }
+
+        if (words.length > 0) {
+          const wordGroup = document.createElement('div');
+          wordGroup.className = 'vocab-group';
+          wordGroup.innerHTML = `<h2 class="vocab-group__title">Kosakata Terkuasai (${words.length})</h2>`;
+          const grid = document.createElement('div');
+          grid.className = 'vocab-grid';
+          words.forEach((word) => {
+            const meaning = Curriculum.VOCAB_MEANINGS[word] || '';
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'vocab-card';
+            btn.innerHTML = `<span class="vocab-card__ko" lang="ko">${word}</span>${vocabShowMeaning && meaning ? `<span class="vocab-card__meta">${meaning}</span>` : '<span class="vocab-card__meta">🔊 Putar audio</span>'}`;
+            btn.addEventListener('click', () => Speech.speak(word, appState.ttsRate));
+            grid.appendChild(btn);
+          });
+          wordGroup.appendChild(grid);
+          container.appendChild(wordGroup);
+        }
+      }
+
+      // IMPORT JSON MODAL
+      const SAMPLE_DAY_2_JSON = {
+        day: 2, week: 1, title: 'Minimarket 24 Jam', subtitle: 'Membeli camilan & kantong plastik',
+        npcName: 'Kasir Minimarket', npcBadge: '편의점',
+        coreChunks: ['[Barang] 있어요? (Apakah ada...?)', '봉투 주세요 (Tolong kantong plastik)'],
+        allowedVocabWhitelist: ['삼각김밥', '라면', '우유', '봉투', '있어요', '주세요', '네', '아니요', '카드', '감사합니다'],
+        vocabMeanings: { '삼각김밥': 'Kimbap segitiga', '라면': 'Mi instan (Ramyeon)', '우유': 'Susu', '봉투': 'Kantong plastik', '있어요': 'Ada' },
+        sceneProps: [
+          { id: 'kimbap', hangul: '삼각김밥', hint: 'Kimbap Segitiga' },
+          { id: 'ramyun', hangul: '라면', hint: 'Ramyeon' },
+          { id: 'milk', hangul: '우유', hint: 'Susu' },
+          { id: 'bag', hangul: '봉투', hint: 'Kantong Plastik' }
+        ],
+        steps: [
+          {
+            stepId: 1, npcEmotion: 'welcoming', npcHangul: '어서 오세요! 뭐 찾으세요?',
+            sosTranslation: 'Selamat datang! Lagi cari apa?',
+            visualCue: 'Kasir minimarket menyapa ramah sambil menunjuk rak makanan ringan.',
+            choices: [
+              { hangul: '삼각김밥 있어요?', sosTranslation: 'Apakah ada kimbap segitiga?', isCorrect: true, npcReactionHangul: '네, 여기요!', npcReactionSos: 'Ya, ini dia!' },
+              { hangul: '아니요, 카드 주세요.', sosTranslation: 'Tidak, tolong kasih kartu.', isCorrect: false, npcReactionHangul: '네? 뭐 드릴까요?', npcReactionSos: 'Hah? Mau beli apa?' }
+            ]
+          },
+          {
+            stepId: 2, npcEmotion: 'asking', npcHangul: '봉투 드릴까요?',
+            sosTranslation: 'Mau pakai kantong plastik?',
+            visualCue: 'Kasir memegang kantong plastik belanjaan di depan mesin kasir.',
+            choices: [
+              { hangul: '네, 봉투 주세요.', sosTranslation: 'Ya, tolong kantong plastiknya.', isCorrect: true, npcReactionHangul: '네, 감사합니다!', npcReactionSos: 'Baik, terima kasih!' },
+              { hangul: '아니요, 우유 있어요?', sosTranslation: 'Tidak, apakah ada susu?', isCorrect: false, npcReactionHangul: '우유는 저기 있어요.', npcReactionSos: 'Susu ada di sebelah sana.' }
+            ]
+          }
+        ],
+        patternDrills: [
+          { targetItem: '삼각김밥', hint: 'Kimbap segitiga', blocks: ['삼각김밥', '있어요', '카드'], answer: '삼각김밥 있어요' },
+          { targetItem: '봉투', hint: 'Kantong plastik', blocks: ['주세요', '봉투', '아니요'], answer: '봉투 주세요' }
+        ],
+        bossMission: {
+          objective: "Tanya atau pesan '삼각김밥' dan minta '봉투' (kantong plastik).",
+          npcOpening: '어서 오세요! 뭐 드릴까요?',
+          npcOpeningSos: 'Selamat datang! Mau pesan/ambil apa?',
+          targetKeywords: ['삼각김밥', '봉투']
+        }
+      };
+
+      function openImportJsonModal() {
+        $('import-json-error').hidden = true;
+        $('import-json-error').textContent = '';
+        $('import-json-dialog').showModal();
+        $('import-json-textarea').focus();
+      }
+
+      function handleImportJsonSubmit(event) {
+        event.preventDefault();
+        const raw = $('import-json-textarea').value.trim();
+        const errBox = $('import-json-error');
+        errBox.hidden = true;
+
+        if (!raw) {
+          errBox.textContent = 'Textarea masih kosong. Tempelkan JSON episode terlebih dahulu.';
+          errBox.hidden = false;
+          return;
+        }
+        try {
+          const importedEpisodes = Curriculum.parseAndValidateImport(raw);
+          importedEpisodes.forEach((ep) => {
+            Curriculum.upsertEpisode(ep);
+            const idx = appState.customEpisodes.findIndex((item) => Number(item.day) === ep.day);
+            if (idx >= 0) appState.customEpisodes[idx] = ep;
+            else appState.customEpisodes.push(ep);
+          });
+          appState.customEpisodes.sort((a, b) => Number(a.day) - Number(b.day));
+          Storage.saveState(appState);
+
+          $('import-json-textarea').value = '';
+          $('import-json-dialog').close('imported');
+          renderDashboardMap();
+          updateGlobalHud();
+
+          const daysLabel = importedEpisodes.map((e) => `Hari ${e.day} (${e.title})`).join(', ');
+          const notice = $('dashboard-notice');
+          notice.className = 'inline-toast inline-toast--jade';
+          notice.textContent = `Berhasil mengimport & menyimpan permanen: ${daysLabel}.`;
+          notice.hidden = false;
+          announce(notice.textContent);
+        } catch (err) {
+          errBox.textContent = err.message || 'Gagal memvalidasi JSON.';
+          errBox.hidden = false;
+        }
+      }
+
+      // SETTINGS & RESET MODALS
+      function setupDialogFallbacks() {
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+            let pressedOutside = false;
+            const outside = (e) => {
+              const r = dialog.getBoundingClientRect();
+              return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            dialog.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+            dialog.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dialog.close(); });
+          });
+        }
+      }
+
+      function openSettingsModal() {
+        $('setting-provider').value = appState.aiProvider || 'none';
+        $('setting-api-key').value = appState.apiKey || '';
+        $('setting-model').value = appState.aiModel || (appState.aiProvider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+        $('setting-autoplay').checked = Boolean(appState.autoPlayAudio);
+        $('setting-tts-rate').value = String(appState.ttsRate || 1);
+        syncSettingsFieldVisibility();
+        $('settings-dialog').showModal();
+      }
+
+      function syncSettingsFieldVisibility() {
+        const provider = $('setting-provider').value;
+        const isNone = provider === 'none';
+        $('api-key-field').hidden = isNone;
+        $('model-field').hidden = isNone;
+        if (provider === 'openai' && (!$('setting-model').value || $('setting-model').value.startsWith('gemini'))) {
+          $('setting-model').value = 'gpt-4o-mini';
+        } else if (provider === 'gemini' && (!$('setting-model').value || $('setting-model').value.startsWith('gpt'))) {
+          $('setting-model').value = 'gemini-2.5-flash';
+        }
+      }
+
+      function toggleEpisodeSos() {
+        session.sosActive = !session.sosActive;
+        syncSosButtonUi();
+        if (session.sosActive && session.episode) {
+          let key = `ep${session.episode.day}_${session.stage}`;
+          if (session.stage === 'scene') key += `_step${session.stepIndex}`;
+          if (session.stage === 'drill') key += `_drill${session.drillIndex}`;
+          spendImmersionForSos(key);
+        }
+        if (session.stage === 'scene') {
+          const step = session.episode.steps[session.stepIndex];
+          $('npc-dialogue-sos').hidden = !session.sosActive;
+          renderSceneChoices(step);
+          const feedbackBox = $('npc-feedback-box');
+          if (!feedbackBox.hidden) {
+            const lastReaction = $('feedback-hangul').dataset.lastReaction;
+            const matched = step.choices.find((c) => c.npcReactionHangul === lastReaction);
+            if (matched && matched.npcReactionSos && session.sosActive) {
+              $('feedback-sos').textContent = `SOS: ${matched.npcReactionSos}`;
+              $('feedback-sos').hidden = false;
+            } else {
+              $('feedback-sos').hidden = true;
+            }
+          }
+        } else if (session.stage === 'drill') {
+          const drill = session.episode.patternDrills[session.drillIndex];
+          $('drill-sos-hint').hidden = !session.sosActive || !(drill && drill.hint);
+        } else if (session.stage === 'boss') {
+          renderBossMessages();
+        }
+      }
+
+      function bindEvents() {
+        $('brand-home-btn').addEventListener('click', () => switchView('dashboard'));
+        $('back-to-map-btn').addEventListener('click', () => switchView('dashboard'));
+
+        document.querySelectorAll('.nav-pill').forEach((pill) => {
+          pill.addEventListener('click', () => switchView(pill.dataset.nav));
+        });
+
+        $('continue-episode-btn').addEventListener('click', () => startEpisode(getNextPlayableDay().day));
+
+        $('open-import-json-btn').addEventListener('click', openImportJsonModal);
+        $('close-import-x').addEventListener('click', () => $('import-json-dialog').close('cancel'));
+        $('cancel-import-btn').addEventListener('click', () => $('import-json-dialog').close('cancel'));
+        $('import-sample-btn').addEventListener('click', () => {
+          $('import-json-textarea').value = JSON.stringify(SAMPLE_DAY_2_JSON, null, 2);
+          $('import-json-error').hidden = true;
+        });
+        $('import-json-form').addEventListener('submit', handleImportJsonSubmit);
+        $('import-json-dialog').addEventListener('close', () => { $('import-json-dialog').returnValue = ''; });
+
+        document.querySelectorAll('.speed-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            appState.ttsRate = Number(btn.dataset.rate);
+            Storage.saveState(appState);
+            updateGlobalHud();
+          });
+        });
+
+        $('sos-toggle-btn').addEventListener('click', toggleEpisodeSos);
+        $('replay-npc-audio-btn').addEventListener('click', () => {
+          const step = session.episode && session.episode.steps[session.stepIndex];
+          if (step) Speech.speak(step.npcHangul, appState.ttsRate);
+        });
+        $('replay-feedback-audio-btn').addEventListener('click', () => {
+          const text = $('feedback-hangul').textContent;
+          if (text) Speech.speak(text, appState.ttsRate);
+        });
+        $('scene-next-btn').addEventListener('click', () => {
+          Speech.stop();
+          if (session.stepIndex < session.episode.steps.length - 1) {
+            session.stepIndex += 1; session.stepCompleted = false; renderCurrentSceneStep();
+          } else {
+            startStage3Drills();
+          }
+        });
+
+        $('drill-listen-target-btn').addEventListener('click', () => {
+          const drill = session.episode.patternDrills[session.drillIndex];
+          if (drill) Speech.speak(drill.targetItem, appState.ttsRate);
+        });
+        $('drill-clear-btn').addEventListener('click', () => {
+          if (session.drillSolved) return;
+          session.drillSelectedIndices = [];
+          $('drill-feedback').hidden = true;
+          renderDrillBlocks();
+        });
+        $('drill-check-btn').addEventListener('click', checkCurrentDrill);
+        $('drill-next-btn').addEventListener('click', () => {
+          Speech.stop();
+          if (session.drillIndex < session.episode.patternDrills.length - 1) {
+            session.drillIndex += 1; loadCurrentDrill();
+          } else {
+            startStage4Boss();
+          }
+        });
+
+        const chatInput = $('boss-chat-input');
+        const chatForm = $('boss-chat-form');
+        chatInput.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            if (event.isComposing || event.keyCode === 229) return;
+            chatForm.requestSubmit();
+          }
+        });
+        chatForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const value = chatInput.value;
+          if (!value.trim()) return;
+          chatInput.value = '';
+          handleBossSubmit(value);
+        });
+
+        $('boss-reset-chat-btn').addEventListener('click', resetBossConversation);
+        $('boss-open-settings-btn').addEventListener('click', openSettingsModal);
+        $('finish-episode-btn').addEventListener('click', completeCurrentEpisode);
+
+        $('vocab-sos-toggle-btn').addEventListener('click', () => {
+          vocabShowMeaning = !vocabShowMeaning;
+          $('vocab-sos-toggle-btn').setAttribute('aria-pressed', vocabShowMeaning ? 'true' : 'false');
+          renderVocabBank();
+        });
+
+        $('open-settings-btn').addEventListener('click', openSettingsModal);
+        $('close-settings-x').addEventListener('click', () => $('settings-dialog').close('cancel'));
+        $('cancel-settings-btn').addEventListener('click', () => $('settings-dialog').close('cancel'));
+        $('setting-provider').addEventListener('change', syncSettingsFieldVisibility);
+
+        $('settings-form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          appState.aiProvider = $('setting-provider').value;
+          appState.apiKey = $('setting-api-key').value.trim();
+          appState.aiModel = $('setting-model').value.trim() || (appState.aiProvider === 'openai' ? 'gpt-4o-mini' : 'gemini-2.5-flash');
+          appState.autoPlayAudio = $('setting-autoplay').checked;
+          appState.ttsRate = Number($('setting-tts-rate').value) === 0.8 ? 0.8 : 1;
+          Storage.saveState(appState);
+          updateGlobalHud();
+          if (session.stage === 'boss') updateBossModeUi();
+          $('settings-dialog').close('save');
+          announce('Pengaturan disimpan.');
+        });
+        $('settings-dialog').addEventListener('close', () => { $('settings-dialog').returnValue = ''; });
+
+        $('open-reset-btn').addEventListener('click', () => $('reset-dialog').showModal());
+        $('reset-dialog').addEventListener('close', () => {
+          const dialog = $('reset-dialog');
+          const choice = dialog.returnValue;
+          dialog.returnValue = '';
+          if (choice === 'confirm') {
+            appState = Storage.resetProgress(appState);
+            $('settings-dialog').close('reset');
+            switchView('dashboard');
+            const notice = $('dashboard-notice');
+            notice.className = 'inline-toast';
+            notice.textContent = 'Progres belajar telah direset.';
+            notice.hidden = false;
+          }
+        });
+
+        global.addEventListener('pagehide', () => Storage.saveState(appState));
+        global.addEventListener('beforeunload', () => Storage.saveState(appState));
+      }
+
+      function init() {
+        Speech.init((status) => {
+          const pill = $('tts-status-pill');
+          const text = $('tts-status-text');
+          if (pill && text) {
+            text.textContent = status.label;
+            pill.classList.toggle('is-warn', !status.supported);
+          }
+        });
+        setupDialogFallbacks();
+        bindEvents();
+        renderDashboardMap();
+        updateGlobalHud();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })(window);
+  </script>
+</body>
+</html>
